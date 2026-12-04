@@ -895,3 +895,19 @@ h1, h2 { margin: 0; }
 
 .scan-region.admin { color: var(--sun); border-color: color-mix(in srgb, var(--sun) 45%, transparent); }
 .shot-btn { width: 100%; margin-top: 10px; }
+
+/* ═══ Полировка (дек 2026): без смены стиля — ровные цифры, фокус, мелкие стыки ═══ */
+.mono, .pp-points b, .board-place, .pod-pts, .myplace b { font-variant-numeric: tabular-nums; }
+.title, .empty-title, .pp-name { text-wrap: balance; }
+p, .muted { text-wrap: pretty; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; border-radius: 10px; }
+.rank-stamp { top: -14px; padding: 4px 8px; font-size: 10px; }
+.pp-id { padding-right: 52px; }
+.err-box { display: grid; gap: 4px; justify-items: center; padding: 8px 0 20px; }
+.err-box .btn-ghost { width: auto; min-width: 160px; }
+.skel-list { height: auto; min-height: 0; background: none; animation: none; display: grid; gap: 10px; }
+.skel-list::before, .skel-list::after { content: ""; display: block; height: 132px; border-radius: var(--r);
+  background: linear-gradient(90deg, var(--paper), var(--paper-2), var(--paper)); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+.skel-list::after { height: 220px; animation-delay: .15s; }
+@media (prefers-reduced-motion: reduce) { .skel-list::before, .skel-list::after { animation: none; } }

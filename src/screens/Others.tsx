@@ -68,10 +68,12 @@ type TopTab = "rating" | "team" | "regions";
 export function Top({ onOpenProfile }: { onOpenProfile: (id: number) => void }) {
   const [tab, setTab] = useState<TopTab>("rating");
   const [d, setD] = useState<TopData | null>(null);
+  const [failed, setFailed] = useState(false);
+  const loadTop = () => { setFailed(false); api.top().then(setD).catch(() => setFailed(true)); };
   const [team, setTeam] = useState<TeamMember[] | null>(null);
   const [regs, setRegs] = useState<{ regions: RegionRow[]; mine: string | null } | null>(null);
 
-  useEffect(() => { api.top().then(setD).catch(() => {}); }, []);
+  useEffect(loadTop, []);
   useEffect(() => {
     if (tab === "team" && !team) api.team().then((r) => setTeam(r.team)).catch(() => setTeam([]));
     if (tab === "regions" && !regs) api.regions().then(setRegs).catch(() => setRegs({ regions: [], mine: null }));
@@ -86,7 +88,12 @@ export function Top({ onOpenProfile }: { onOpenProfile: (id: number) => void }) 
         options={[["rating", t("tabRating")], ["regions", t("tabRegions")], ["team", t("tabTeam")]]} />
       <div class="gap-y" />
 
-      {tab === "rating" && (!d ? <div class="skel-list" /> : (
+      {tab === "rating" && (!d ? (failed ? (
+        <div class="err-box">
+          <Empty title={t("errTitle")} text={t("errText")} />
+          <button class="btn btn-ghost tap" onClick={() => { haptic("light"); loadTop(); }}>{t("retry")}</button>
+        </div>
+      ) : <div class="skel-list" />) : (
         <>
           <div class="podium">
             {[d.top[1], d.top[0], d.top[2]].map((p, i) => p && (
