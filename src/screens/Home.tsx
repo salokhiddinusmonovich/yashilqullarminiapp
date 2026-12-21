@@ -1,9 +1,7 @@
 import type { Bootstrap, EventItem } from "../types";
 import { t, fmt, relDay } from "../i18n";
-import { ShopTeaser } from "./Shop";
 import { ImpactCard } from "./Impact";
 import { WrappedBanner } from "./Wrapped";
-import { EcoMapCard } from "./EcoMapCard";
 import { ProofCard } from "./Proofs";
 import { Avatar, EventCard, Flap, Icon, Empty, Name, Seal, SecHead } from "../ui";
 import { openLink, share } from "../tg";
@@ -13,10 +11,8 @@ interface Props {
   data: Bootstrap;
   onOpenEvent: (e: EventItem) => void;
   onGo: (tab: "events" | "qr" | "scan" | "profile") => void;
-  onShop: () => void;
   onImpact: (eventId: number) => void;
   onWrapped: () => void;
-  onMap: (report?: boolean) => void;
   onProofs: () => void;
 }
 
@@ -85,8 +81,8 @@ export function PassportCard({ user, onGo }: { user: PassportUser; onGo?: () => 
   );
 }
 
-export function Home({ data, onOpenEvent, onGo, onShop, onImpact, onWrapped, onMap, onProofs }: Props) {
-  const { user, events, community } = data;
+export function Home({ data, onOpenEvent, onGo, onImpact, onWrapped, onProofs }: Props) {
+  const { user, events } = data;
   const now = Date.now() - 6 * 3600e3;
   const next = events.find((e) => e.my_status && new Date(e.date).getTime() >= now);
   const open = events.filter((e) => !e.my_status && sameRegion(user.region, e.region)).slice(0, 6);
@@ -98,7 +94,7 @@ export function Home({ data, onOpenEvent, onGo, onShop, onImpact, onWrapped, onM
     <div class="screen home">
       <header class="hello">
         <span class="muted">{t("hello")}, <b class="hello-name">{first}</b></span>
-        <span class="mono small muted">{fmt.dayMonth(new Date().toISOString())}</span>
+        <span class="mono small muted hello-date">{fmt.dayMonth(new Date().toISOString())}</span>
       </header>
 
       {data.wrapped && <WrappedBanner year={data.wrapped.year} preview={data.wrapped.preview} onOpen={onWrapped} />}
@@ -140,11 +136,7 @@ export function Home({ data, onOpenEvent, onGo, onShop, onImpact, onWrapped, onM
 
       {data.impact && (user.attended_count > 0 || data.impact.photos.length > 0) && <ImpactCard impact={data.impact} onOpen={onImpact} />}
 
-      {data.spots && <EcoMapCard spots={data.spots} onOpen={() => onMap(false)} onReport={() => onMap(true)} />}
-
       {data.proofs && <ProofCard proofs={data.proofs} onOpen={onProofs} />}
-
-      <ShopTeaser balance={user.balance} onOpen={onShop} />
 
       <SecHead
         n="03"
@@ -159,20 +151,6 @@ export function Home({ data, onOpenEvent, onGo, onShop, onImpact, onWrapped, onM
           </div>
         ))}
       </div>
-
-      {community && (
-        <>
-          <SecHead n="04" title={t("community")} />
-          <div class="ledger">
-            <Ledger n={community.volunteers} label={t("cVol")} />
-            <Ledger n={community.events} label={t("cEvents")} />
-            <Ledger n={community.checkins} label={t("cCheck")} />
-            <Ledger n={community.regions} label={t("cRegions")} />
-            {!!community.kg && <Ledger n={Math.round(community.kg)} label={t("cKg")} />}
-            {!!community.trees && <Ledger n={community.trees} label={t("cTrees")} />}
-          </div>
-        </>
-      )}
 
       <div class="postcard">
         <div class="postcard-stamp"><Seal size={34} /></div>
@@ -228,17 +206,6 @@ function NextEvent({ e, onOpen, onQr }: { e: EventItem; onOpen: () => void; onQr
           )}
         </div>
       </div>
-    </div>
-  );
-}
-
-function Ledger({ n, label }: { n: number; label: string }) {
-  const v = useCountUp(n, 1200);
-  return (
-    <div class="ledger-row">
-      <b class="display">{v.toLocaleString("ru-RU")}</b>
-      <span class="ledger-dots" />
-      <span class="ledger-label">{label}</span>
     </div>
   );
 }

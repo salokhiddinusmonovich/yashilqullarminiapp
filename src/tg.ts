@@ -85,7 +85,8 @@ export function applyTheme() {
   const sysDark = tg ? tg.colorScheme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   const dark = pref === "dark" || (pref === "auto" && sysDark);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  const bg = dark ? "#0e1712" : "#efe7d6";
+  const winter = document.documentElement.dataset.season === "winter";
+  const bg = dark ? (winter ? "#0b141a" : "#0e1712") : (winter ? "#eef1f0" : "#efe7d6");
   try {
     tg?.setHeaderColor(bg);
     tg?.setBackgroundColor(bg);

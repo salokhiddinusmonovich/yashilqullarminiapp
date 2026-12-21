@@ -2,11 +2,20 @@
 // и поднять APP_VERSION: у всех один раз откроется окно «Что нового».
 import type { Lang } from "./types";
 
-export const APP_VERSION = "1.6.0";
+export const APP_VERSION = "1.7.0";
 
 interface Release { v: string; date: Record<Lang, string>; items: Record<Lang, string[]> }
 
 export const CHANGELOG: Release[] = [
+  {
+    v: "1.7",
+    date: { uz: "22-dekabr, 2026", ru: "22 декабря 2026", en: "22 December 2026" },
+    items: {
+      uz: ["❄ Qishki ko'rinish: sovuq ranglar, qor va pasportda qor qirrasi", "🧹 Ilova yengillashdi: eko-xarita va do'kon olib tashlandi, faqat eng kerakli qoldi"],
+      ru: ["❄ Зимний вид: холодные оттенки, снег и снежная кромка на паспорте", "🧹 Приложение стало легче: убрали эко-карту и магазин, осталось только нужное"],
+      en: ["❄ Winter look: cool tones, snowfall and a snowy edge on the passport", "🧹 A lighter app: the eco-map and shop are gone, only what matters is left"],
+    },
+  },
   {
     v: "1.6",
     date: { uz: "22-dekabr, 2026", ru: "22 декабря 2026", en: "22 December 2026" },

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import type { ComponentType, JSX } from "preact";
+import type { JSX } from "preact";
 import type { Bootstrap, EventItem, Lang } from "./types";
 import { api, cachedBootstrap, login } from "./api";
 import { setLang, t } from "./i18n";
@@ -10,14 +10,13 @@ import { Events, EventSheet } from "./screens/Events";
 import { Profile, QR, Top } from "./screens/Others";
 import { Scan } from "./screens/Scan";
 import { ProfileSheet } from "./screens/People";
-import { Shop } from "./screens/Shop";
 import { WhatsNew } from "./screens/WhatsNew";
 import { ImpactSheet } from "./screens/Impact";
 import { Wrapped } from "./screens/Wrapped";
 import { ProofSheet } from "./screens/Proofs";
 import { markWhatsNewSeen, shouldShowWhatsNew } from "./version";
 import { DEV_DATA } from "./dev";
-import { getSeasonLogo } from "./season";
+import { getSeason, getSeasonLogo } from "./season";
 
 type Tab = "home" | "events" | "qr" | "scan" | "top" | "profile";
 type Status = "loading" | "ready" | "unregistered" | "error" | "outside";
@@ -34,20 +33,10 @@ export default function App() {
   const [sheet, setSheet] = useState<EventItem | null>(null);
   const [bot, setBot] = useState("yashilqollarbot");
   const [profileId, setProfileId] = useState<number | null>(null);
-  const [shopOpen, setShopOpen] = useState(false);
   const [wnOpen, setWnOpen] = useState(false);
   const [impactId, setImpactId] = useState<number | null>(null);
   const [wrOpen, setWrOpen] = useState(false);
   const [proofsOpen, setProofsOpen] = useState(false);
-  // 🗺 эко-карта грузится отдельным файлом (Leaflet) — только когда её открыли
-  const [MapView, setMapView] = useState<ComponentType<{ focus?: number | null; region: string | null; report?: boolean; onClose: () => void }> | null>(null);
-  const [mapFocus, setMapFocus] = useState<number | null>(null);
-  const [mapReport, setMapReport] = useState(false);
-  function openMap(focus: number | null = null, report = false) {
-    setMapFocus(focus);
-    setMapReport(report);
-    import("./screens/EcoMap").then((m) => setMapView(() => m.EcoMap)).catch(() => {});
-  }
 
   async function load() {
     if (!tg) {
@@ -78,11 +67,7 @@ export default function App() {
       const imp = qs.get("impact") || (sp.startsWith("impact_") ? sp.slice(7) : null);
       if (imp) setImpactId(Number(imp));
       if ((qs.get("wrapped") || sp === "wrapped") && d.wrapped) setWrOpen(true);
-      // «🗺 Eko-xaritada ko'rish» из бота: ?spot=12 или ?map=1
-      const spot = qs.get("spot") || (sp.startsWith("spot_") ? sp.slice(5) : null);
-      if (spot || qs.get("map") || sp === "map") openMap(spot ? Number(spot) : null);
       if (qs.get("proofs") || sp === "proofs") setProofsOpen(true);
-      if (qs.get("report") || sp === "report") openMap(null, true);
     }
   }
 
@@ -122,9 +107,6 @@ export default function App() {
   const scanRegion = data.user.role !== "Founder" && !data.user.is_admin && data.user.region ? data.user.region_label : null;
   const closeWn = () => { setWnOpen(false); markWhatsNewSeen(); };
 
-  if (shopOpen) {
-    return <div class="app"><Shop data={data} onClose={() => setShopOpen(false)} /><WhatsNew open={wnOpen} onClose={closeWn} /></div>;
-  }
   const tabs: { id: Tab; label: string; icon: () => JSX.Element; center?: boolean }[] = [
     { id: "home", label: t("tabHome"), icon: Icon.home },
     { id: "events", label: t("tabEvents"), icon: Icon.cal },
@@ -137,15 +119,14 @@ export default function App() {
 
   return (
     <div class="app">
+      {getSeason() === "winter" && <Snow />}
       <main key={tab} class="fade">
-        {tab === "home" && <Home data={data} onOpenEvent={setSheet} onGo={go} onShop={() => { haptic("light"); setShopOpen(true); }}
-          onImpact={(id) => { haptic("light"); setImpactId(id); }} onWrapped={() => { haptic("medium"); setWrOpen(true); }}
-          onMap={(report) => { haptic("light"); openMap(null, report); }} onProofs={() => { haptic("light"); setProofsOpen(true); }} />}
+        {tab === "home" && <Home data={data} onOpenEvent={setSheet} onGo={go} onImpact={(id) => { haptic("light"); setImpactId(id); }} onWrapped={() => { haptic("medium"); setWrOpen(true); }} onProofs={() => { haptic("light"); setProofsOpen(true); }} />}
         {tab === "events" && <Events events={data.events} userRegion={data.user.region} onOpen={setSheet} />}
         {tab === "qr" && <QR data={data} />}
         {tab === "scan" && staff && <Scan regionLabel={scanRegion} admin={data.user.is_admin} />}
         {tab === "top" && <Top onOpenProfile={setProfileId} />}
-        {tab === "profile" && <Profile data={data} onLang={changeLang} onData={(d) => apply(d)} onShop={() => setShopOpen(true)} onWhatsNew={() => setWnOpen(true)} onImpact={setImpactId} />}
+        {tab === "profile" && <Profile data={data} onLang={changeLang} onData={(d) => apply(d)} onWhatsNew={() => setWnOpen(true)} onImpact={setImpactId} />}
       </main>
 
       <nav class="tabbar">
@@ -160,10 +141,22 @@ export default function App() {
       <ProfileSheet id={profileId} onClose={() => setProfileId(null)} />
       <ProofSheet open={proofsOpen} onClose={() => setProofsOpen(false)} onSent={() => { api.bootstrap().then((d) => apply(d)).catch(() => {}); }} />
       <ImpactSheet id={impactId} onClose={() => setImpactId(null)} />
-      {MapView && <MapView focus={mapFocus} region={data.user.region} report={mapReport} onClose={() => setMapView(null)} />}
       {wrOpen && <Wrapped onClose={() => setWrOpen(false)} shareLink={data.referral?.link ?? `https://t.me/${data.bot_username}`} />}
       <WhatsNew open={wnOpen} onClose={closeWn} />
       <EventSheet key={sheet?.id} e={sheet} bot={data.bot_username} userRegion={data.user.region} onClose={() => setSheet(null)} onJoined={onJoined} onShowQr={() => go("qr")} />
+    </div>
+  );
+}
+
+/** ❄ Тихий снег поверх фона: 26 снежинок на CSS, без JS-анимации; при «уменьшить движение» — нет. */
+function Snow() {
+  return (
+    <div class="snow" aria-hidden="true">
+      {Array.from({ length: 26 }, (_, i) => {
+        const r = (k: number) => ((i * 9301 + k * 49297) % 233280) / 233280;
+        return <i key={i} style={{ left: `${r(1) * 100}%`, width: `${3 + r(2) * 4}px`, height: `${3 + r(2) * 4}px`, opacity: 0.35 + r(3) * 0.5,
+          animationDuration: `${9 + r(4) * 10}s`, animationDelay: `${-r(5) * 18}s`, ["--sway" as string]: `${(r(6) - 0.5) * 60}px` }} />;
+      })}
     </div>
   );
 }
@@ -172,6 +165,7 @@ function Splash() {
   return (
     <div class="splash">
       <div class="splash-logo"><img src={getSeasonLogo()} alt="" /></div>
+      {getSeason() === "winter" && <Snow />}
       <div class="splash-name display">Yashil Qo'llar</div>
       <div class="mono label-xs">{t("passport").toUpperCase()}</div>
     </div>

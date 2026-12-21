@@ -168,8 +168,8 @@ export function Top({ onOpenProfile }: { onOpenProfile: (id: number) => void }) 
 
 // ─────────────────── Профиль — паспорт ───────────────────
 
-export function Profile({ data, onLang, onData, onShop, onWhatsNew, onImpact }: {
-  data: Bootstrap; onLang: (l: Lang) => void; onData: (d: Bootstrap) => void; onShop: () => void; onWhatsNew: () => void; onImpact?: (id: number) => void;
+export function Profile({ data, onLang, onData, onWhatsNew, onImpact }: {
+  data: Bootstrap; onLang: (l: Lang) => void; onData: (d: Bootstrap) => void; onWhatsNew: () => void; onImpact?: (id: number) => void;
 }) {
   const { user, history } = data;
   const [theme, setTheme] = useState<ThemePref>(getThemePref());
@@ -264,12 +264,6 @@ export function Profile({ data, onLang, onData, onShop, onWhatsNew, onImpact }: 
           </div>
         )}
       </div>
-
-      <button class="duty tap" onClick={onShop}>
-        <span class="duty-ico">🛍</span>
-        <span class="duty-text"><b>{t("shop")} <span class="beta-chip mono">{t("shopSoon")}</span></b><small>{t("shopTeaser")}</small></span>
-        <Icon.chevron />
-      </button>
 
       <SecHead n="04" title={t("theme")} />
       <Seg<ThemePref>
