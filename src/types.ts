@@ -101,6 +101,7 @@ export interface Bootstrap {
   impact?: MyImpact;
   wrapped?: { year: number; image: string; preview: boolean } | null;
   spots?: { open: number; cleaned: number; mine: number };
+  proofs?: { earned: number; pending: number; max: number };   // 📸 нет — сервер ещё старый, карточку не показываем
   cv_url?: string;
   referral?: { link: string; invited: number; joined: number; bonus: number } | null;
   community?: Community;
@@ -167,3 +168,11 @@ export interface CheckInResult {
 export interface ShopState { counts: Record<string, number>; mine: string[] }
 
 export interface RegionRow { key: string; label: string; month: number; total: number; volunteers: number }
+
+/** 📸 Мои скриншоты и правила (GET /webapp/proofs/). */
+export interface ProofState {
+  items: { id: number; points: number; status: "new" | "approved" | "rejected"; created: number; photo: string }[];
+  points: number;
+  per_day: number;
+  left: number;
+}

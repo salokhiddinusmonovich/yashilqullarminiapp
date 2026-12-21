@@ -1,6 +1,6 @@
 // API-клиент Mini App. Бэкенд — тот же Django, что у бота (API/webapp.py).
 import { tg } from "./tg";
-import type { Bootstrap, CheckInResult, EventItem, ImpactEvent, SpotFull, SpotPoint, StaffEvents, Top, Person, ProfilePatch, PublicUser, RegionRow, ShopState, TeamMember, WrappedData } from "./types";
+import type { Bootstrap, CheckInResult, EventItem, ImpactEvent, ProofState, SpotFull, SpotPoint, StaffEvents, Top, Person, ProfilePatch, PublicUser, RegionRow, ShopState, TeamMember, WrappedData } from "./types";
 
 export const API_BASE = (import.meta.env.VITE_API_BASE || "https://api.yashilqollar.uz").replace(/\/$/, "");
 
@@ -132,5 +132,12 @@ export const api = {
       ? import("./dev").then((m) => (body.force ? { result: "ok" as const, spot: { ...m.DEV_SPOTS[10], id: 99, status: "new" as const, mine: true, lat: body.lat, lon: body.lon } } : { result: "near" as const, spot: m.DEV_SPOTS[0] }))
       : post<{ result: "ok" | "near" | "not_uz" | "limit" | "bad"; spot?: SpotPoint; n?: number }>("/webapp/spots/", body),
   spotConfirm: (id: number) => (import.meta.env.DEV && !tg ? Promise.resolve({ result: "ok", confirms: 3 }) : post<{ result: string; confirms: number }>(`/webapp/spots/${id}/confirm/`, {})),
+  proofs: () => (import.meta.env.DEV && !tg ? import("./dev").then((m) => m.DEV_PROOFS) : request<ProofState>("/webapp/proofs/")),
+  proofSend: (photo: Blob) => {
+    if (import.meta.env.DEV && !tg) return import("./dev").then((m) => m.devProof(URL.createObjectURL(photo)));
+    const fd = new FormData();
+    fd.append("photo", photo, "screenshot.jpg");
+    return request<ProofState & { result: "ok" | "limit" | "dup" | "bad" }>("/webapp/proofs/", { method: "POST", body: fd });
+  },
   search: (q: string) => request<{ results: Person[] }>(`/webapp/staff/search/?q=${encodeURIComponent(q)}`),
 };

@@ -10,6 +10,7 @@ import { fmt, t, type Key } from "../i18n";
 import { api } from "../api";
 import { getLocation, haptic, openLink, useBackButton } from "../tg";
 import { confetti } from "../fx";
+import { shrink } from "../img";
 
 type Filter = "all" | "accepted" | "planned" | "cleaned" | "mine";
 
@@ -133,25 +134,6 @@ export function EcoMap({ focus, region, report, onClose }: {
 }
 
 // ─────────────────── 📍 форма «Iflos joy» ───────────────────
-
-/** Сжать фото на телефоне: длинная сторона ≤ 1600 px, JPEG — ~250 КБ вместо 3–8 МБ. */
-function shrink(file: File, max = 1600): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
-      const c = document.createElement("canvas");
-      c.width = Math.round(img.naturalWidth * k);
-      c.height = Math.round(img.naturalHeight * k);
-      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      c.toBlob((b) => (b ? resolve(b) : reject(new Error("blob"))), "image/jpeg", 0.82);
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("image")); };
-    img.src = url;
-  });
-}
 
 interface Pic { key: string; preview: string; token: string | null; failed: boolean }
 type Phase = "form" | "sending" | "ok" | "near" | "confirmed" | "not_uz" | "limit" | "error";

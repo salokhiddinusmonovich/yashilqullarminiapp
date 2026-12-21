@@ -14,6 +14,7 @@ import { Shop } from "./screens/Shop";
 import { WhatsNew } from "./screens/WhatsNew";
 import { ImpactSheet } from "./screens/Impact";
 import { Wrapped } from "./screens/Wrapped";
+import { ProofSheet } from "./screens/Proofs";
 import { markWhatsNewSeen, shouldShowWhatsNew } from "./version";
 import { DEV_DATA } from "./dev";
 import { getSeasonLogo } from "./season";
@@ -37,6 +38,7 @@ export default function App() {
   const [wnOpen, setWnOpen] = useState(false);
   const [impactId, setImpactId] = useState<number | null>(null);
   const [wrOpen, setWrOpen] = useState(false);
+  const [proofsOpen, setProofsOpen] = useState(false);
   // 🗺 эко-карта грузится отдельным файлом (Leaflet) — только когда её открыли
   const [MapView, setMapView] = useState<ComponentType<{ focus?: number | null; region: string | null; report?: boolean; onClose: () => void }> | null>(null);
   const [mapFocus, setMapFocus] = useState<number | null>(null);
@@ -79,6 +81,7 @@ export default function App() {
       // «🗺 Eko-xaritada ko'rish» из бота: ?spot=12 или ?map=1
       const spot = qs.get("spot") || (sp.startsWith("spot_") ? sp.slice(5) : null);
       if (spot || qs.get("map") || sp === "map") openMap(spot ? Number(spot) : null);
+      if (qs.get("proofs") || sp === "proofs") setProofsOpen(true);
       if (qs.get("report") || sp === "report") openMap(null, true);
     }
   }
@@ -137,7 +140,7 @@ export default function App() {
       <main key={tab} class="fade">
         {tab === "home" && <Home data={data} onOpenEvent={setSheet} onGo={go} onShop={() => { haptic("light"); setShopOpen(true); }}
           onImpact={(id) => { haptic("light"); setImpactId(id); }} onWrapped={() => { haptic("medium"); setWrOpen(true); }}
-          onMap={(report) => { haptic("light"); openMap(null, report); }} />}
+          onMap={(report) => { haptic("light"); openMap(null, report); }} onProofs={() => { haptic("light"); setProofsOpen(true); }} />}
         {tab === "events" && <Events events={data.events} userRegion={data.user.region} onOpen={setSheet} />}
         {tab === "qr" && <QR data={data} />}
         {tab === "scan" && staff && <Scan regionLabel={scanRegion} admin={data.user.is_admin} />}
@@ -155,6 +158,7 @@ export default function App() {
       </nav>
 
       <ProfileSheet id={profileId} onClose={() => setProfileId(null)} />
+      <ProofSheet open={proofsOpen} onClose={() => setProofsOpen(false)} onSent={() => { api.bootstrap().then((d) => apply(d)).catch(() => {}); }} />
       <ImpactSheet id={impactId} onClose={() => setImpactId(null)} />
       {MapView && <MapView focus={mapFocus} region={data.user.region} report={mapReport} onClose={() => setMapView(null)} />}
       {wrOpen && <Wrapped onClose={() => setWrOpen(false)} shareLink={data.referral?.link ?? `https://t.me/${data.bot_username}`} />}

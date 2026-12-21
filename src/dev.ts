@@ -1,6 +1,6 @@
 // Тестовые данные для `npm run dev` в обычном браузере (без Telegram).
 // В production-сборку не попадают — используются только при import.meta.env.DEV.
-import type { Bootstrap, ImpactEvent, SpotFull, SpotPoint, WrappedData } from "./types";
+import type { Bootstrap, ImpactEvent, ProofState, SpotFull, SpotPoint, WrappedData } from "./types";
 
 const d = (days: number, h = 10) => {
   const x = new Date();
@@ -14,6 +14,7 @@ export const DEV_DATA: Bootstrap = {
   community: { volunteers: 1234, events: 48, checkins: 2310, regions: 14, kg: 12480, trees: 830 },
   impact: { kg: 34.6, bags: 3.2, trees: 5, events: 6, photos: [1, 2, 3, 4, 5, 6].map((i) => ({ url: `https://picsum.photos/seed/yq${i}/400/400`, event: 10, title: "Subbotnik — Chilonzor", date: d(-12) })) },
   wrapped: { year: 2026, image: "/logo.jpg", preview: true },
+  proofs: { earned: 5, pending: 1, max: 5 },
   spots: { open: 7, cleaned: 4, mine: 2 },
   user: {
     id: 1, tg_id: 1, username: "salokhiddin", fullname: "Salokhiddin Usmonov", photo: null,
@@ -63,3 +64,12 @@ export const devSpot = (id: number): SpotFull => {
     event: s.status === "planned" ? { id: 5, title: "Tozalash: Qashqar mahalla", date: d(5), active: false } : null,
   };
 };
+
+export const DEV_PROOFS: ProofState = {
+  per_day: 3, left: 2, points: 5,
+  items: (["new", "approved", "rejected"] as const).map((status, i) => ({ id: 3 - i, points: 5, status, created: Date.now() / 1000 - i * 86400, photo: "/logo.jpg" })),
+};
+export const devProof = (photo: string) => ({
+  ...DEV_PROOFS, result: "ok" as const, left: 1,
+  items: [{ id: 4, points: 5, status: "new" as const, created: Date.now() / 1000, photo }, ...DEV_PROOFS.items],
+});

@@ -4,6 +4,7 @@ import { ShopTeaser } from "./Shop";
 import { ImpactCard } from "./Impact";
 import { WrappedBanner } from "./Wrapped";
 import { EcoMapCard } from "./EcoMapCard";
+import { ProofCard } from "./Proofs";
 import { Avatar, EventCard, Flap, Icon, Empty, Name, Seal, SecHead } from "../ui";
 import { openLink, share } from "../tg";
 import { CHALLENGE_GOAL, badgesFor, eventStyle, isFounder, sameRegion, streakOf, tilt, useCountUp, useCountdown } from "../fx";
@@ -16,6 +17,7 @@ interface Props {
   onImpact: (eventId: number) => void;
   onWrapped: () => void;
   onMap: (report?: boolean) => void;
+  onProofs: () => void;
 }
 
 /** То, что нужно паспорту, — есть и у меня (Bootstrap.user), и у чужого профиля. */
@@ -83,7 +85,7 @@ export function PassportCard({ user, onGo }: { user: PassportUser; onGo?: () => 
   );
 }
 
-export function Home({ data, onOpenEvent, onGo, onShop, onImpact, onWrapped, onMap }: Props) {
+export function Home({ data, onOpenEvent, onGo, onShop, onImpact, onWrapped, onMap, onProofs }: Props) {
   const { user, events, community } = data;
   const now = Date.now() - 6 * 3600e3;
   const next = events.find((e) => e.my_status && new Date(e.date).getTime() >= now);
@@ -139,6 +141,8 @@ export function Home({ data, onOpenEvent, onGo, onShop, onImpact, onWrapped, onM
       {data.impact && (user.attended_count > 0 || data.impact.photos.length > 0) && <ImpactCard impact={data.impact} onOpen={onImpact} />}
 
       {data.spots && <EcoMapCard spots={data.spots} onOpen={() => onMap(false)} onReport={() => onMap(true)} />}
+
+      {data.proofs && <ProofCard proofs={data.proofs} onOpen={onProofs} />}
 
       <ShopTeaser balance={user.balance} onOpen={onShop} />
 

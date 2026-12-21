@@ -132,6 +132,22 @@ const uz = {
   rpError: "Yuborib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.", rpBack: "Xaritaga qaytish", rpRetry: "Qayta urinish", rpQuick: "Xabar berish",
   s_kuz: "Kuz", s_qish: "Qish", s_bahor: "Bahor", s_yoz: "Yoz",
   close: "Yopish",
+  // 📸 Skrinshot → ball
+  pfTitle: "Skrinshot → ball",
+  pfCard: "Biz haqimizda ulashing, skrinshot yuboring — +{n} ball",
+  pfEarned: "+{n} ball olindi",
+  pfPending: "{n} ta tekshiruvda",
+  pfHint: "Yashil Qo'llar haqida ulashing va skrinshot yuboring. Asoschi tekshiradi, ball balansingizga tushadi.",
+  pfPick: "Skrinshot yuborish · +{n} ball",
+  pfOk: "Yuborildi! Asoschi tekshirgach, botga xabar keladi.",
+  pfLeft: "Bugun yana {n} ta yuborish mumkin",
+  pf_limit: "Bugun {n} ta yubordingiz. Ertaga yana yuborishingiz mumkin.",
+  pf_dup: "Bu skrinshot allaqachon yuborilgan. Boshqasini tanlang.",
+  pf_bad: "Rasmni ochib bo'lmadi. Boshqa rasm tanlang.",
+  pfError: "Yuborib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",
+  pfMine: "Mening skrinshotlarim",
+  ps_new: "Tekshiruvda",
+  ps_rejected: "Rad etildi",
 };
 
 type Dict = typeof uz;
@@ -267,6 +283,22 @@ const ru: Dict = {
   rpError: "Не получилось отправить. Проверьте интернет и попробуйте ещё раз.", rpBack: "Вернуться к карте", rpRetry: "Попробовать ещё", rpQuick: "Сообщить",
   s_kuz: "Осень", s_qish: "Зима", s_bahor: "Весна", s_yoz: "Лето",
   close: "Закрыть",
+  // 📸 Skrinshot → ball
+  pfTitle: "Скриншот → баллы",
+  pfCard: "Расскажите о нас и пришлите скриншот — +{n} баллов",
+  pfEarned: "Получено: +{n}",
+  pfPending: "На проверке: {n}",
+  pfHint: "Расскажите о Yashil Qo'llar и пришлите скриншот. Основатель проверит, и баллы придут на баланс.",
+  pfPick: "Отправить скриншот · +{n}",
+  pfOk: "Отправлено! Когда основатель проверит, бот пришлёт сообщение.",
+  pfLeft: "Сегодня можно отправить ещё: {n}",
+  pf_limit: "Сегодня вы уже отправили {n}. Завтра можно снова.",
+  pf_dup: "Этот скриншот уже присылали. Выберите другой.",
+  pf_bad: "Не получилось открыть картинку. Выберите другую.",
+  pfError: "Не получилось отправить. Проверьте интернет и попробуйте ещё раз.",
+  pfMine: "Мои скриншоты",
+  ps_new: "На проверке",
+  ps_rejected: "Отклонено",
 };
 
 const en: Dict = {
@@ -400,6 +432,22 @@ const en: Dict = {
   rpError: "Couldn't send. Check your connection and try again.", rpBack: "Back to the map", rpRetry: "Try again", rpQuick: "Report",
   s_kuz: "Autumn", s_qish: "Winter", s_bahor: "Spring", s_yoz: "Summer",
   close: "Close",
+  // 📸 Skrinshot → ball
+  pfTitle: "Screenshot → points",
+  pfCard: "Share about us and send a screenshot — +{n} points",
+  pfEarned: "+{n} points earned",
+  pfPending: "{n} in review",
+  pfHint: "Share Yashil Qo'llar and send a screenshot. The founder checks it and the points go to your balance.",
+  pfPick: "Send a screenshot · +{n}",
+  pfOk: "Sent! The bot will message you once the founder has checked it.",
+  pfLeft: "You can send {n} more today",
+  pf_limit: "You've sent {n} today. You can send more tomorrow.",
+  pf_dup: "This screenshot was already sent. Please choose another.",
+  pf_bad: "We couldn't open this image. Please choose another.",
+  pfError: "Couldn't send. Check your connection and try again.",
+  pfMine: "My screenshots",
+  ps_new: "In review",
+  ps_rejected: "Rejected",
 };
 
 const DICTS: Record<Lang, Dict> = { uz, ru, en };
