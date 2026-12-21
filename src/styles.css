@@ -845,3 +845,4 @@ p, .muted { text-wrap: pretty; }
 [data-season="winter"] .hello-date::before { content: "❄ "; color: var(--frost); }
 [data-season="winter"] .tab.center .tab-ico::before { border-color: var(--frost); }
 [data-season="winter"] .postcard { background-image: linear-gradient(180deg, color-mix(in srgb, var(--frost) 10%, transparent), transparent 60%); }
+.wr-x.wr-snd { right: 58px; }

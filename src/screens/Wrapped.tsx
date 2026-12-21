@@ -50,6 +50,14 @@ export function Wrapped({ onClose, shareLink }: { onClose: () => void; shareLink
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const timer = useRef(0);
+  // 🎵 музыка истории: пробуем сразу (открыли нажатием на кнопку), иначе включится с первого касания
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const [muted, setMuted] = useState(false);
+  const play = () => { const a = audio.current; if (a && a.paused && !a.muted) a.play().catch(() => {}); };
+  useEffect(() => {
+    const a = new Audio("/audio/yangi-yil.m4a"); a.loop = true; a.volume = 0.8; audio.current = a; play();
+    return () => { a.pause(); a.src = ""; };
+  }, []);
 
   useEffect(() => useBackButton(true, onClose), []);
   useEffect(() => {
@@ -69,6 +77,7 @@ export function Wrapped({ onClose, shareLink }: { onClose: () => void; shareLink
   useEffect(() => { if (d && i === last) confetti(); }, [i, d]);
 
   function tap(ev: MouseEvent) {
+    play();
     if ((ev.target as HTMLElement).closest("button")) return;
     haptic("light");
     if (ev.clientX < window.innerWidth / 3) setI((x) => Math.max(0, x - 1));
@@ -94,6 +103,7 @@ export function Wrapped({ onClose, shareLink }: { onClose: () => void; shareLink
         ))}
       </div>
       <button class="wr-x" onClick={onClose} aria-label="close">✕</button>
+      <button class="wr-x wr-snd" onClick={() => { const a = audio.current; if (!a) return; a.muted = !a.muted; setMuted(a.muted); if (!a.muted) a.play().catch(() => {}); }} aria-label="sound">{muted ? "🔇" : "🔊"}</button>
       <div class="wr-body" key={i}>
         <Slide kind={kind} d={d} shareLink={shareLink} />
       </div>
