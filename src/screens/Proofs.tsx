@@ -72,7 +72,7 @@ export function ProofSheet({ open, onClose, onSent }: { open: boolean; onClose: 
               if (el.files?.[0]) send(el.files[0]);
               el.value = "";
             }} />
-            <small class="muted center">{state.left > 0 ? t("pfLeft", { n: state.left }) : t("pf_limit", { n: state.per_day })}</small>
+            {state.per_day > 0 && <small class="muted center">{state.left > 0 ? t("pfLeft", { n: state.left }) : t("pf_limit", { n: state.per_day })}</small>}
             {state.items.length > 0 && (
               <div class="proof-list">
                 <b>{t("pfMine")}</b>
