@@ -846,3 +846,21 @@ p, .muted { text-wrap: pretty; }
 [data-season="winter"] .tab.center .tab-ico::before { border-color: var(--frost); }
 [data-season="winter"] .postcard { background-image: linear-gradient(180deg, color-mix(in srgb, var(--frost) 10%, transparent), transparent 60%); }
 .wr-x.wr-snd { right: 58px; }
+
+/* ── личный кабинет: шаги на главной, «Мои баллы» в профиле ── */
+.steps { margin-top: 14px; display: grid; gap: 2px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 16px 16px 6px; }
+.steps-title { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+.step { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; text-align: left; border-top: 1px solid var(--line); }
+.step span { display: grid; gap: 2px; min-width: 0; } .step b { font-weight: 800; overflow-wrap: anywhere; } .step small { color: var(--muted); font-size: 12.5px; }
+.step > svg { width: 20px; height: 20px; flex: none; color: var(--muted); }
+.step-rate { display: grid; gap: 8px; justify-content: stretch; } .step-rate .btn { margin-top: 2px; }
+.stars { display: flex; gap: 2px; } .stars button { width: 46px; height: 44px; font-size: 32px; line-height: 1; text-align: center; color: var(--line-strong); } .stars button.on { color: var(--sun); }
+.step-ok { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); color: var(--leaf); font-weight: 700; } .step-ok svg { width: 18px; height: 18px; }
+.db h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 20px 0 8px; font: 800 14px var(--f-body); } .db h3 span { font-size: 12px; font-weight: 700; color: var(--muted); }
+.db-top { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; } .db-top div { display: grid; align-content: start; gap: 2px; }
+.db-top b { font-size: 26px; font-weight: 800; line-height: 1.1; } .db-top div:first-child b { color: var(--leaf); } .db small { color: var(--muted); font-size: 12.5px; }
+.db-hint { margin: 10px 0 0; font-size: 13.5px; line-height: 1.45; }
+.db-src { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; padding: 6px 0; font-weight: 700; } .db-src .bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--paper-2); overflow: hidden; } .db-src .bar i { display: block; height: 100%; border-radius: 4px; background: var(--leaf); }
+.db-chart { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; height: 104px; } .db-chart button { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; height: 100%; min-width: 0; }
+.db-chart i { width: 100%; min-height: 3px; border-radius: 4px 4px 0 0; background: var(--leaf); opacity: 0.45; flex-shrink: 1; } .db-chart .on i { opacity: 1; } .db-chart small { font-size: 11px; line-height: 1; } .db-chart .on small { color: var(--ink); font-weight: 800; }
+.db-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); } .db-row span { display: grid; font-weight: 700; min-width: 0; overflow-wrap: anywhere; } .db-row b { color: var(--leaf); }

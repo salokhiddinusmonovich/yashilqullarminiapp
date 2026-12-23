@@ -1,14 +1,18 @@
-import type { Bootstrap, EventItem } from "../types";
+import type { Bootstrap, Dashboard, EventItem } from "../types";
 import { t, fmt, relDay } from "../i18n";
 import { ImpactCard } from "./Impact";
 import { WrappedBanner } from "./Wrapped";
 import { ProofCard } from "./Proofs";
+import { NextSteps } from "./Dashboard";
 import { Avatar, EventCard, Flap, Icon, Empty, Name, Seal, SecHead } from "../ui";
 import { openLink, share } from "../tg";
 import { CHALLENGE_GOAL, badgesFor, eventStyle, isFounder, sameRegion, streakOf, tilt, useCountUp, useCountdown } from "../fx";
 
 interface Props {
   data: Bootstrap;
+  dash: Dashboard | null;
+  onDash: (d: Dashboard) => void;
+  onEdit: () => void;
   onOpenEvent: (e: EventItem) => void;
   onGo: (tab: "events" | "qr" | "scan" | "profile") => void;
   onImpact: (eventId: number) => void;
@@ -81,7 +85,7 @@ export function PassportCard({ user, onGo }: { user: PassportUser; onGo?: () => 
   );
 }
 
-export function Home({ data, onOpenEvent, onGo, onImpact, onWrapped, onProofs }: Props) {
+export function Home({ data, dash, onDash, onEdit, onOpenEvent, onGo, onImpact, onWrapped, onProofs }: Props) {
   const { user, events } = data;
   const now = Date.now() - 6 * 3600e3;
   const next = events.find((e) => e.my_status && new Date(e.date).getTime() >= now);
@@ -100,6 +104,8 @@ export function Home({ data, onOpenEvent, onGo, onImpact, onWrapped, onProofs }:
       {data.wrapped && <WrappedBanner year={data.wrapped.year} preview={data.wrapped.preview} onOpen={onWrapped} />}
 
       <PassportCard user={user} onGo={() => onGo("profile")} />
+
+      {dash && <NextSteps d={dash} onEdit={onEdit} onData={onDash} />}
 
       <StreakCard history={data.history} />
 
@@ -125,7 +131,7 @@ export function Home({ data, onOpenEvent, onGo, onImpact, onWrapped, onProofs }:
         title={t("upcoming")}
         action={events.length > 0 ? <button class="link tap" onClick={() => onGo("events")}>{t("seeAll")} →</button> : undefined}
       />
-      {!user.region && <div class="card warn small">{t("noRegion")}</div>}
+      {!user.region && !dash && <div class="card warn small">{t("noRegion")}</div>}
       {open.length ? (
         <div class="carousel">
           {open.map((e) => <EventCard key={e.id} e={e} compact onOpen={() => onOpenEvent(e)} />)}

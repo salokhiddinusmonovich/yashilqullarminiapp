@@ -2,11 +2,20 @@
 // и поднять APP_VERSION: у всех один раз откроется окно «Что нового».
 import type { Lang } from "./types";
 
-export const APP_VERSION = "1.7.0";
+export const APP_VERSION = "1.8.0";
 
 interface Release { v: string; date: Record<Lang, string>; items: Record<Lang, string[]> }
 
 export const CHANGELOG: Release[] = [
+  {
+    v: "1.8",
+    date: { uz: "Dekabr, 2026", ru: "Декабрь 2026", en: "December 2026" },
+    items: {
+      uz: ["Ballaringiz nimadan yig'ilgani, reytingdagi va hududdagi o'rningiz Profilda", "Tadbirni shu yerning o'zida baholang", "Asosiy ekranda hozir nima qilish mumkinligi ko'rinadi"],
+      ru: ["В Профиле видно, из чего сложились баллы и какое у вас место в рейтинге и в регионе", "Мероприятие можно оценить прямо в приложении", "На главной подсказываем, что сделать сейчас"],
+      en: ["Profile shows where your points came from and your rank overall and in your region", "Rate an event right in the app", "Home suggests what to do now"],
+    },
+  },
   {
     v: "1.7",
     date: { uz: "22-dekabr, 2026", ru: "22 декабря 2026", en: "22 December 2026" },

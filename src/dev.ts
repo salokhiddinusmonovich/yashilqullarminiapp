@@ -1,6 +1,6 @@
 // Тестовые данные для `npm run dev` в обычном браузере (без Telegram).
 // В production-сборку не попадают — используются только при import.meta.env.DEV.
-import type { Bootstrap, ImpactEvent, ProofState, WrappedData } from "./types";
+import type { Bootstrap, Dashboard, ImpactEvent, ProofState, WrappedData } from "./types";
 
 const d = (days: number, h = 10) => {
   const x = new Date();
@@ -56,3 +56,12 @@ export const devProof = (photo: string) => ({
   ...DEV_PROOFS, result: "ok" as const, left: 1,
   items: [{ id: 4, points: 5, status: "new" as const, created: Date.now() / 1000, photo }, ...DEV_PROOFS.items],
 });
+
+export const DEV_DASHBOARD: Dashboard = {
+  balance: 120, place: { place: 14, total: 212, to_next: 6 }, region_place: { place: 5, total: 74, to_next: 6 }, month: { points: 50, events: 2 },
+  sources: [{ kind: "event", count: 5, points: 50 }, { kind: "shot", count: 2, points: 60 }, { kind: "friend", count: 1, points: 10 }],
+  activity: Array.from({ length: 12 }, (_, i) => { const x = new Date(); x.setDate(1); x.setMonth(x.getMonth() - 11 + i); return { month: `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`, points: [0, 0, 10, 0, 10, 0, 0, 20, 0, 30, 0, 50][i], events: [0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 2][i] }; }),
+  ledger: [{ kind: "shot", points: 30, title: "", date: d(-1) }, { kind: "event", points: 10, title: "Subbotnik — Chilonzor", date: d(-12) }, { kind: "friend", points: 10, title: "", date: d(-14) }, { kind: "event", points: 10, title: "Plogging — Magic City", date: d(-30) }],
+  ledger_total: 8, pending: 1, level: { next_at: 150, left: 30, events: 3, shots: 1 }, profile: { done: 3, total: 4, missing: ["photo"] },
+  next: [{ kind: "rate", event: 10, title: "Subbotnik — Chilonzor", date: d(-12) }, { kind: "join", event: 2, title: "Daraxt ekish — Yunusobod", n: 2, points: 10, date: d(4, 10) }, { kind: "profile", fields: ["photo"] }, { kind: "shot", points: 30 }, { kind: "friend", points: 10 }],
+};
