@@ -3,7 +3,7 @@ import type { Lang } from "./types";
 
 const uz = {
   // личный кабинет
-  dbPoints: "Ballarim", dbMonth: "Shu oyda", dbPlace: "Reytingda", dbRegion: "Hududda", dbOf: "{n} kishidan", dbToNext: "Yuqoriroq o'rin uchun yana {n} ball", dbFrom: "Ballar nimadan yig'ildi", dbYear: "Oxirgi 12 oy, ball", dbLast: "Oxirgi ballar", dbNone: "Hali ball yo'q. Birinchi tadbir +10, tasdiqlangan skrinshot +30.", dbLevel: "Keyingi darajagacha {n} ball: {e} ta tadbir yoki {s} ta skrinshot", dbLevelE: "Keyingi darajagacha {n} ball: {e} ta tadbir", dbPending: "Tekshirilmoqda: {n} ta skrinshot", k_event: "Tadbirlar", k_shot: "Skrinshotlar", k_friend: "Do'stlar", k_birthday: "Tug'ilgan kun", k_spot: "Iflos joylar", k_other: "Boshqa", stTitle: "Hozir qilsa bo'ladi", stRegion: "Hududingizni tanlang", stRegionS: "Hududsiz tadbirga yozilib bo'lmaydi", stProfile: "Profilni to'ldiring", stRate: "«{t}» qanday o'tdi?", stRateS: "Bahongizni jamoa ko'radi", rateNote: "Nima yoqdi yoki yoqmadi? (ixtiyoriy)", rateSend: "Yuborish", rateOk: "Rahmat, bahongiz jamoaga yetib bordi", rateErr: "Yuborilmadi, qayta urinib ko'ring", pf_f_photo: "rasm", pf_f_phone: "telefon", pf_f_age: "yosh", pf_f_region: "hudud", mon: "Yan Fev Mar Apr May Iyn Iyl Avg Sen Okt Noy Dek",
+  dbPoints: "Ballarim", dbMonth: "Shu oyda", dbPlace: "Reytingda", dbRegion: "Hududda", dbOf: "{n} kishidan", dbToNext: "Yuqoriroq o'rin uchun yana {n} ball", dbFrom: "Ballar nimadan yig'ildi", dbYear: "Oxirgi 12 oy, ball", dbLast: "Oxirgi ballar", dbNone: "Hali ball yo'q. Birinchi tadbir +10, tasdiqlangan skrinshot +30.", dbLevel: "Keyingi darajagacha {n} ball: {e} ta tadbir yoki {s} ta skrinshot", dbLevelE: "Keyingi darajagacha {n} ball: {e} ta tadbir", dbPending: "Tekshirilmoqda: {n} ta skrinshot", k_event: "Tadbirlar", k_shot: "Skrinshotlar", k_friend: "Do'stlar", k_birthday: "Tug'ilgan kun", k_spot: "Iflos joylar", k_other: "Boshqa", stTitle: "Hozir qilsa bo'ladi", stRegion: "Hududingizni tanlang", stRegionS: "Hududsiz tadbirga yozilib bo'lmaydi", stProfile: "Profilni to'ldiring", stRate: "«{t}» qanday o'tdi?", stRateS: "Bahongizni jamoa ko'radi", rateNote: "Nima yoqdi yoki yoqmadi? (ixtiyoriy)", rateSend: "Yuborish", rateOk: "Rahmat, bahongiz jamoaga yetib bordi", rateErr: "Yuborilmadi, qayta urinib ko'ring", pf_f_photo: "rasm", pf_f_phone: "telefon", pf_f_age: "tug'ilgan sana", pf_f_region: "hudud", mon: "Yan Fev Mar Apr May Iyn Iyl Avg Sen Okt Noy Dek",
   founder: "Asoschi", founderLine: "ASOSCHI · FOUNDER", tabRating: "Reyting", tabTeam: "Jamoa", teamHint: "Hududingiz jamoasi va loyiha asoschilari. Savol bo'lsa — shularga yozing.", teamEmpty: "Hududingizda hozircha jamoa yo'q", tapProfile: "Profilni ko'rish uchun bosing", notFound: "Topilmadi",
   noShow: "Oldingi tadbirga kelmadingiz", noShowHint: "Yozilib kelmaganingiz uchun keyingi 2 ta tadbirga yozila olmaysiz — undan keyingisiga yana mumkin.",
   otherRegion: "Boshqa hudud", otherRegionHint: "Bu tadbir {region} uchun. Faqat o'z hududingizdagi tadbirlarga yozilish mumkin.",
@@ -12,9 +12,9 @@ const uz = {
   admit: "KIRISH", passTitle: "Eko-talon", member: "a'zo",
   edit: "Tahrirlash", editTitle: "Profilni tahrirlash", changePhoto: "Rasmni almashtirish",
   fName: "Ism familiya", fRegion: "Hudud", fPhone: "Telefon", fromTg: "Telegramdan olish", fEmail: "Email",
-  fAge: "Yosh", fEdu: "O'qish joyi", fExp: "Volontyorlik tajribasi",
+  fBirth: "Tug'ilgan sana", fBirthHint: "Faqat sizga va jamoaga ko'rinadi", fOccupation: "Mashg'ulot", fDistrict: "Tuman yoki shahar", fDistrictFirst: "Avval hududni tanlang", fOptionsRetry: "Ro'yxat yuklanmadi. Qayta urinish", fEdu: "O'qish yoki ish joyi", fExp: "Volontyorlik tajribasi",
   save: "Saqlash", saving: "Saqlanmoqda…", saved: "Saqlandi",
-  err_required: "To'ldiring", err_invalid: "Noto'g'ri", err_taken: "Bu email band", err_range: "5 dan 120 gacha",
+  err_required: "To'ldiring", err_invalid: "Noto'g'ri", err_taken: "Bu email band",
   accounts: "Hisoblar", connected: "Ulangan", notConnected: "Ulanmagan",
   accSite: "Sayt · yashilqollar.uz",
   accSiteOn: "Email va parol bilan kirasiz: {email}",
@@ -156,7 +156,7 @@ type Dict = typeof uz;
 
 const ru: Dict = {
   // личный кабинет
-  dbPoints: "Мои баллы", dbMonth: "В этом месяце", dbPlace: "В рейтинге", dbRegion: "В регионе", dbOf: "из {n}", dbToNext: "Ещё {n} баллов, и вы подниметесь на место выше", dbFrom: "Из чего сложились баллы", dbYear: "Баллы за 12 месяцев", dbLast: "Последние начисления", dbNone: "Баллов пока нет. Первое мероприятие даст +10, одобренный скриншот +30.", dbLevel: "До следующего уровня {n} баллов. Мероприятий: {e} или скриншотов: {s}", dbLevelE: "До следующего уровня {n} баллов. Мероприятий: {e}", dbPending: "Скриншотов на проверке: {n}", k_event: "Мероприятия", k_shot: "Скриншоты", k_friend: "Друзья", k_birthday: "День рождения", k_spot: "Грязные места", k_other: "Другое", stTitle: "Что сделать сейчас", stRegion: "Укажите свой регион", stRegionS: "Без региона нельзя записаться на мероприятие", stProfile: "Заполните профиль", stRate: "Как прошло «{t}»?", stRateS: "Оценку увидит команда", rateNote: "Что понравилось или нет? (необязательно)", rateSend: "Отправить", rateOk: "Спасибо, оценка дошла до команды", rateErr: "Не отправилось, попробуйте ещё раз", pf_f_photo: "фото", pf_f_phone: "телефон", pf_f_age: "возраст", pf_f_region: "регион", mon: "Янв Фев Мар Апр Май Июн Июл Авг Сен Окт Ноя Дек",
+  dbPoints: "Мои баллы", dbMonth: "В этом месяце", dbPlace: "В рейтинге", dbRegion: "В регионе", dbOf: "из {n}", dbToNext: "Ещё {n} баллов, и вы подниметесь на место выше", dbFrom: "Из чего сложились баллы", dbYear: "Баллы за 12 месяцев", dbLast: "Последние начисления", dbNone: "Баллов пока нет. Первое мероприятие даст +10, одобренный скриншот +30.", dbLevel: "До следующего уровня {n} баллов. Мероприятий: {e} или скриншотов: {s}", dbLevelE: "До следующего уровня {n} баллов. Мероприятий: {e}", dbPending: "Скриншотов на проверке: {n}", k_event: "Мероприятия", k_shot: "Скриншоты", k_friend: "Друзья", k_birthday: "День рождения", k_spot: "Грязные места", k_other: "Другое", stTitle: "Что сделать сейчас", stRegion: "Укажите свой регион", stRegionS: "Без региона нельзя записаться на мероприятие", stProfile: "Заполните профиль", stRate: "Как прошло «{t}»?", stRateS: "Оценку увидит команда", rateNote: "Что понравилось или нет? (необязательно)", rateSend: "Отправить", rateOk: "Спасибо, оценка дошла до команды", rateErr: "Не отправилось, попробуйте ещё раз", pf_f_photo: "фото", pf_f_phone: "телефон", pf_f_age: "дата рождения", pf_f_region: "регион", mon: "Янв Фев Мар Апр Май Июн Июл Авг Сен Окт Ноя Дек",
   founder: "Основатель", founderLine: "ОСНОВАТЕЛЬ · FOUNDER", tabRating: "Рейтинг", tabTeam: "Команда", teamHint: "Команда вашего региона и основатели проекта. Есть вопрос — пишите им.", teamEmpty: "В вашем регионе пока нет команды", tapProfile: "Нажмите, чтобы открыть профиль", notFound: "Не найдено",
   noShow: "Вы не пришли на прошлое мероприятие", noShowHint: "Вы записались и не пришли, поэтому на следующие 2 мероприятия записаться нельзя — потом снова можно.",
   otherRegion: "Другой регион", otherRegionHint: "Это мероприятие для региона «{region}». Записаться можно только в своём регионе.",
@@ -165,9 +165,9 @@ const ru: Dict = {
   admit: "ВХОД", passTitle: "Эко-талон", member: "участник",
   edit: "Изменить", editTitle: "Редактировать профиль", changePhoto: "Сменить фото",
   fName: "Имя и фамилия", fRegion: "Регион", fPhone: "Телефон", fromTg: "Взять из Telegram", fEmail: "Email",
-  fAge: "Возраст", fEdu: "Место учёбы", fExp: "Волонтёрский опыт",
+  fBirth: "Дата рождения", fBirthHint: "Видна только вам и команде", fOccupation: "Чем занимаетесь", fDistrict: "Район или город", fDistrictFirst: "Сначала выберите регион", fOptionsRetry: "Список не загрузился. Повторить", fEdu: "Место учёбы или работы", fExp: "Волонтёрский опыт",
   save: "Сохранить", saving: "Сохраняем…", saved: "Сохранено",
-  err_required: "Заполните", err_invalid: "Неверно", err_taken: "Этот email уже занят", err_range: "от 5 до 120",
+  err_required: "Заполните", err_invalid: "Неверно", err_taken: "Этот email уже занят",
   accounts: "Аккаунты", connected: "Подключено", notConnected: "Не подключено",
   accSite: "Сайт · yashilqollar.uz",
   accSiteOn: "Вход по email и паролю: {email}",
@@ -307,7 +307,7 @@ const ru: Dict = {
 
 const en: Dict = {
   // личный кабинет
-  dbPoints: "My points", dbMonth: "This month", dbPlace: "Overall rank", dbRegion: "In my region", dbOf: "of {n}", dbToNext: "{n} more points to move up a place", dbFrom: "Where the points came from", dbYear: "Points over 12 months", dbLast: "Latest points", dbNone: "No points yet. Your first event gives +10, an approved screenshot +30.", dbLevel: "{n} points to the next level. Events: {e} or screenshots: {s}", dbLevelE: "{n} points to the next level. Events: {e}", dbPending: "Screenshots in review: {n}", k_event: "Events", k_shot: "Screenshots", k_friend: "Friends", k_birthday: "Birthday", k_spot: "Dirty spots", k_other: "Other", stTitle: "What to do now", stRegion: "Set your region", stRegionS: "You can't sign up for events without one", stProfile: "Complete your profile", stRate: "How was «{t}»?", stRateS: "The team will see your rating", rateNote: "What did you like or not? (optional)", rateSend: "Send", rateOk: "Thanks, the team got your rating", rateErr: "Couldn't send, please try again", pf_f_photo: "photo", pf_f_phone: "phone", pf_f_age: "age", pf_f_region: "region", mon: "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",
+  dbPoints: "My points", dbMonth: "This month", dbPlace: "Overall rank", dbRegion: "In my region", dbOf: "of {n}", dbToNext: "{n} more points to move up a place", dbFrom: "Where the points came from", dbYear: "Points over 12 months", dbLast: "Latest points", dbNone: "No points yet. Your first event gives +10, an approved screenshot +30.", dbLevel: "{n} points to the next level. Events: {e} or screenshots: {s}", dbLevelE: "{n} points to the next level. Events: {e}", dbPending: "Screenshots in review: {n}", k_event: "Events", k_shot: "Screenshots", k_friend: "Friends", k_birthday: "Birthday", k_spot: "Dirty spots", k_other: "Other", stTitle: "What to do now", stRegion: "Set your region", stRegionS: "You can't sign up for events without one", stProfile: "Complete your profile", stRate: "How was «{t}»?", stRateS: "The team will see your rating", rateNote: "What did you like or not? (optional)", rateSend: "Send", rateOk: "Thanks, the team got your rating", rateErr: "Couldn't send, please try again", pf_f_photo: "photo", pf_f_phone: "phone", pf_f_age: "date of birth", pf_f_region: "region", mon: "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec",
   founder: "Founder", founderLine: "FOUNDER · ASOSCHI", tabRating: "Leaderboard", tabTeam: "Team", teamHint: "Your region's team and the project founders. Questions? Reach out to them.", teamEmpty: "No team in your region yet", tapProfile: "Tap to view profile", notFound: "Not found",
   noShow: "You missed the previous event", noShowHint: "You signed up and didn't come, so you can't join the next 2 events — after that you can again.",
   otherRegion: "Other region", otherRegionHint: "This event is for {region}. You can only register in your own region.",
@@ -316,9 +316,9 @@ const en: Dict = {
   admit: "ADMIT ONE", passTitle: "Eco pass", member: "member",
   edit: "Edit", editTitle: "Edit profile", changePhoto: "Change photo",
   fName: "Full name", fRegion: "Region", fPhone: "Phone", fromTg: "Use Telegram number", fEmail: "Email",
-  fAge: "Age", fEdu: "Education", fExp: "Volunteering experience",
+  fBirth: "Date of birth", fBirthHint: "Only you and the team can see it", fOccupation: "What you do", fDistrict: "District or city", fDistrictFirst: "Choose a region first", fOptionsRetry: "The list didn't load. Retry", fEdu: "Where you study or work", fExp: "Volunteering experience",
   save: "Save", saving: "Saving…", saved: "Saved",
-  err_required: "Required", err_invalid: "Invalid", err_taken: "This email is already used", err_range: "5 to 120",
+  err_required: "Required", err_invalid: "Invalid", err_taken: "This email is already used",
   accounts: "Accounts", connected: "Connected", notConnected: "Not connected",
   accSite: "Website · yashilqollar.uz",
   accSiteOn: "Sign in with email & password: {email}",
