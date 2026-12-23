@@ -1,26 +1,27 @@
-// 📸 Skrinshot → ball: выбрал скриншот → он сразу ушёл → основатель одобрил → баллы в паспорте.
+// Скриншот за баллы: выбрал картинку, она сразу ушла, основатель одобрил, баллы пришли.
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { ProofState } from "../types";
 import { api } from "../api";
 import { fmt, t } from "../i18n";
 import { shrink } from "../img";
 import { haptic } from "../tg";
-import { Sheet } from "../ui";
+import { Icon, Sheet, Wait } from "../ui";
 
 type Key = Parameters<typeof t>[0];
 
 /** Карточка на главной. */
 export function ProofCard({ proofs, onOpen }: { proofs: { earned: number; pending: number; max: number }; onOpen: () => void }) {
   return (
-    <button class="mapcard tap" onClick={onOpen}>
-      <div class="proof-art" aria-hidden="true">📸</div>
-      <div class="mapcard-text">
-        <b class="display">{t("pfTitle")}</b>
-        <small>{t("pfCard", { n: proofs.max })}</small>
+    <button class="shot tap" onClick={onOpen}>
+      <strong>+{proofs.max}</strong>
+      <div>
+        <b>{t("pfTitle")}</b>
+        <span>{t("pfCard")}</span>
         {(proofs.earned > 0 || proofs.pending > 0) && (
-          <small class="mapcard-mine">{[proofs.earned > 0 && t("pfEarned", { n: proofs.earned }), proofs.pending > 0 && t("pfPending", { n: proofs.pending })].filter(Boolean).join(" · ")}</small>
+          <small>{[proofs.earned > 0 && t("pfEarned", { n: proofs.earned }), proofs.pending > 0 && t("pfPending", { n: proofs.pending })].filter(Boolean).join(", ")}</small>
         )}
       </div>
+      <Icon.chevron />
     </button>
   );
 }
@@ -57,10 +58,10 @@ export function ProofSheet({ open, onClose, onSent }: { open: boolean; onClose: 
   return (
     <Sheet open={open} onClose={onClose}>
       <div class="sheet-pad proof">
-        <h2 class="sheet-title plain">📸 {t("pfTitle")}</h2>
-        <p class="muted">{t("pfHint")}</p>
-        {failed && <button class="btn btn-ghost tap" onClick={load}>{t("rpRetry")}</button>}
-        {!state && !failed && <div class="skel-list" />}
+        <h2 class="sheet-title">{t("pfTitle")}</h2>
+        <p>{t("pfHint")}</p>
+        {failed && <button class="btn btn-line tap" onClick={load}>{t("rpRetry")}</button>}
+        {!state && !failed && <Wait />}
         {state && (
           <>
             {msg && <div class={`proof-msg ${msg.ok ? "ok" : "bad"}`} role="status">{msg.text}</div>}
@@ -72,7 +73,7 @@ export function ProofSheet({ open, onClose, onSent }: { open: boolean; onClose: 
               if (el.files?.[0]) send(el.files[0]);
               el.value = "";
             }} />
-            {state.per_day > 0 && <small class="muted center">{state.left > 0 ? t("pfLeft", { n: state.left }) : t("pf_limit", { n: state.per_day })}</small>}
+            {state.per_day > 0 && <small>{state.left > 0 ? t("pfLeft", { n: state.left }) : t("pf_limit", { n: state.per_day })}</small>}
             {state.items.length > 0 && (
               <div class="proof-list">
                 <b>{t("pfMine")}</b>
@@ -80,8 +81,8 @@ export function ProofSheet({ open, onClose, onSent }: { open: boolean; onClose: 
                   <div key={p.id} class="proof-row">
                     <img src={p.photo} alt="" loading="lazy" />
                     <div>
-                      <b>#{p.id}</b>
-                      <small class="muted">{fmt.dayMonth(new Date(p.created * 1000).toISOString())}</small>
+                      <b>№ {p.id}</b>
+                      <small>{fmt.dayMonthLong(new Date(p.created * 1000).toISOString())}</small>
                     </div>
                     <span class={`proof-st s-${p.status}`}>{p.status === "approved" ? `+${p.points}` : t(`ps_${p.status}` as Key)}</span>
                   </div>

@@ -1,8 +1,8 @@
-// 📊 Личный кабинет: «Что сделать сейчас» на главной и «Мои баллы» в профиле (GET /webapp/dashboard/).
+// Личный кабинет: «Что сделать сейчас» на главной и «Мои баллы» в профиле (GET /webapp/dashboard/).
 import { useState } from "preact/hooks";
 import type { Dashboard } from "../types";
 import { api } from "../api";
-import { fmt, t, type Key } from "../i18n";
+import { fmt, months, plain, t, type Key } from "../i18n";
 import { Icon, SecHead } from "../ui";
 import { haptic } from "../tg";
 
@@ -15,11 +15,13 @@ export function NextSteps({ d, onEdit, onData }: { d: Dashboard; onEdit: () => v
   if (!region && !rate && !fields && !thanks) return null;
   return (
     <section class="steps">
-      <b class="steps-title display">{t("stTitle")}</b>
+      <SecHead title={t("stTitle")} />
+      <div class="rows">
       {region && <Step title={t("stRegion")} text={t("stRegionS")} onClick={onEdit} />}
-      {rate && <Rate key={rate.event} id={rate.event!} title={rate.title!} onDone={(x) => { setThanks(true); onData(x); }} />}
+      {rate && <Rate key={rate.event} id={rate.event!} title={plain(rate.title!)} onDone={(x) => { setThanks(true); onData(x); }} />}
       {thanks && <div class="step-ok" role="status"><Icon.check />{t("rateOk")}</div>}
       {fields && <Step title={t("stProfile")} text={fields.map((f) => t(`pf_f_${f}` as Key)).join(", ")} onClick={onEdit} />}
+      </div>
     </section>
   );
 }
@@ -48,13 +50,13 @@ function Rate({ id, title, onDone }: { id: number; title: string; onDone: (d: Da
       <span><b>{t("stRate", { t: title })}</b><small>{t("stRateS")}</small></span>
       <div class="stars" role="radiogroup" aria-label={t("stRate", { t: title })}>
         {[1, 2, 3, 4, 5].map((i) => (
-          <button key={i} type="button" role="radio" aria-checked={n === i} aria-label={`${i}`} class={`tap ${i <= n ? "on" : ""}`} onClick={() => { haptic("light"); setN(i); }}>★</button>
+          <button key={i} type="button" role="radio" aria-checked={n === i} aria-label={`${i}`} class={`tap ${i <= n ? "on" : ""}`} onClick={() => { haptic("light"); setN(i); }}><svg viewBox="0 0 24 24"><path d="M12 2l2.900 6.300 6.900.8-5.100 4.700 1.400 6.800L12 17.200l-6.100 3.400 1.400-6.800L2.200 9.100l6.900-.8z" /></svg></button>
         ))}
       </div>
       {n > 0 && (
         <div class="field">
           <textarea rows={2} maxLength={1000} placeholder={t("rateNote")} value={note} onInput={(e) => setNote((e.target as HTMLTextAreaElement).value)} />
-          <button class="btn btn-ink tap" disabled={busy} onClick={send}>{t("rateSend")}</button>
+          <button class="btn btn-primary tap" disabled={busy} onClick={send}>{t("rateSend")}</button>
           {err && <small class="field-err">{t("rateErr")}</small>}
         </div>
       )}
@@ -66,48 +68,48 @@ function Rate({ id, title, onDone }: { id: number; title: string; onDone: (d: Da
 export function PointsCard({ d }: { d: Dashboard }) {
   const max = Math.max(1, ...d.activity.map((a) => a.points));
   const top = Math.max(1, ...d.sources.map((s) => s.points));
-  const months = t("mon").split(" ");
+  const names = months();
   const toNext = d.place?.to_next;
   const lv = d.level;
   const [pick, setPick] = useState(d.activity.length - 1);
   const cur = d.activity[pick];
   return (
-    <>
-      <SecHead n="✦" title={t("dbPoints")} />
-      <div class="db card">
+    <section>
+      <SecHead title={t("dbPoints")} />
+      <div class="db">
         <div class="db-top">
-          <div><small>{t("dbMonth")}</small><b class="display">{d.month.points ? `+${d.month.points}` : 0}</b></div>
-          {d.place && <div><small>{t("dbPlace")}</small><b class="display">{d.place.place}</b><small>{t("dbOf", { n: d.place.total })}</small></div>}
-          {d.region_place && <div><small>{t("dbRegion")}</small><b class="display">{d.region_place.place}</b><small>{t("dbOf", { n: d.region_place.total })}</small></div>}
+          <div><small>{t("dbMonth")}</small><b>{d.month.points ? `+${d.month.points}` : 0}</b></div>
+          {d.place && <div><small>{t("dbPlace")}</small><b>{d.place.place}</b><small>{t("dbOf", { n: d.place.total })}</small></div>}
+          {d.region_place && <div><small>{t("dbRegion")}</small><b>{d.region_place.place}</b><small>{t("dbOf", { n: d.region_place.total })}</small></div>}
         </div>
         {toNext != null && <p class="db-hint">{t("dbToNext", { n: toNext })}</p>}
-        {lv && <p class="db-hint">{lv.shots ? t("dbLevel", { n: lv.left, e: lv.events, s: lv.shots }) : t("dbLevelE", { n: lv.left, e: lv.events })}</p>}
         {d.pending > 0 && <p class="db-hint">{t("dbPending", { n: d.pending })}</p>}
 
         {d.sources.length === 0 ? <p class="db-hint">{t("dbNone")}</p> : (
-          <>
-            <h3>{t("dbFrom")}</h3>
+          <details>
+            <summary>{t("dbFrom")}</summary>
+        {lv && <p class="db-hint">{lv.shots ? t("dbLevel", { n: lv.left, e: lv.events, s: lv.shots }) : t("dbLevelE", { n: lv.left, e: lv.events })}</p>}
             {d.sources.map((s) => (
               <div class="db-src" key={s.kind}>
-                <span>{t(`k_${s.kind}` as Key)}{s.count ? <small> × {s.count}</small> : null}</span><b class="mono">{s.points}</b>
+                <span>{t(`k_${s.kind}` as Key)}{s.count ? <small> × {s.count}</small> : null}</span><b>{s.points}</b>
                 <div class="bar"><i style={{ width: `${Math.max(0, Math.round((s.points / top) * 100))}%` }} /></div>
               </div>
             ))}
-            <h3>{t("dbYear")}<span class="mono">{months[Number(cur.month.slice(5)) - 1]} {cur.month.slice(0, 4)}: {cur.points}</span></h3>
+            <h3>{t("dbYear")}<span>{names[Number(cur.month.slice(5)) - 1]} {cur.month.slice(0, 4)}: {cur.points}</span></h3>
             <div class="db-chart">
               {d.activity.map((a, i) => (
                 <button key={a.month} class={i === pick ? "on" : ""} onClick={() => { haptic("light"); setPick(i); }} aria-label={`${a.month}: ${a.points}`}>
-                  <i style={{ height: `${Math.round((a.points / max) * 100)}%` }} /><small>{months[Number(a.month.slice(5)) - 1][0]}</small>
+                  <i style={{ height: `${Math.round((a.points / max) * 100)}%` }} /><small>{names[Number(a.month.slice(5)) - 1][0]}</small>
                 </button>
               ))}
             </div>
             {d.ledger.length > 0 && <h3>{t("dbLast")}</h3>}
             {d.ledger.slice(0, 6).map((x, i) => (
-              <div class="db-row" key={i}><span>{x.title || t(`k_${x.kind}` as Key)}<small>{fmt.dayMonthLong(x.date)}</small></span><b class="mono">+{x.points}</b></div>
+              <div class="db-row" key={i}><span>{plain(x.title) || t(`k_${x.kind}` as Key)}<small>{fmt.dayMonthLong(x.date)}</small></span><b>+{x.points}</b></div>
             ))}
-          </>
+          </details>
         )}
       </div>
-    </>
+    </section>
   );
 }

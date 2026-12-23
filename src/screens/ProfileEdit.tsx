@@ -71,11 +71,10 @@ export function EditProfile({ data, open, onClose, onSaved }: {
   return (
     <Sheet open={open} onClose={onClose}>
       <div class="sheet-pad">
-        <span class="mono label-xs">{t("passport").toUpperCase()} · {t("edit").toUpperCase()}</span>
-        <h2 class="sheet-title plain">{t("editTitle")}</h2>
+        <h2 class="sheet-title">{t("editTitle")}</h2>
 
         <button class="photo-pick tap" onClick={() => fileRef.current?.click()} disabled={busy === "photo"}>
-          <div class="pp-photo"><Avatar src={u.photo} name={u.fullname} size={72} /></div>
+          <Avatar src={u.photo} name={u.fullname} size={72} />
           <span><Icon.camera />{busy === "photo" ? t("saving") : t("changePhoto")}</span>
         </button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickPhoto} />
@@ -149,15 +148,14 @@ export function PasswordSheet({ data, open, onClose, onSaved }: {
   return (
     <Sheet open={open} onClose={onClose}>
       <div class="sheet-pad">
-        <span class="mono label-xs">yashilqollar.uz</span>
-        <h2 class="sheet-title plain">{t("pwTitle")}</h2>
-        <p class="muted">{t("pwHint", { email: data.user.email ?? "" })}</p>
+        <h2 class="sheet-title">{t("pwTitle")}</h2>
+        <p class="soft">{t("pwHint", { email: data.user.email ?? "" })}</p>
         <label class="field">
           <span>{t("fEmail")}</span>
           <input value={data.user.email ?? ""} disabled />
         </label>
         <label class="field">
-          <span><Icon.lock /> Password</span>
+          <span>{t("password")}</span>
           <input type="password" value={pw} autocomplete="new-password"
             onInput={(e) => { setPw((e.target as HTMLInputElement).value); setErr(false); }} />
           {err && <span class="field-err">{t("pwShort")}</span>}

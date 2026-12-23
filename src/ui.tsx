@@ -1,11 +1,12 @@
-// Общие компоненты в стиле «паспорт волонтёра»: билеты, печати, нашивки, табло.
+// Общие детали: шапка экрана, строка мероприятия, шторка, переключатель. Стиль тот же, что у сайта.
 import type { ComponentChildren } from "preact";
 import { useEffect } from "preact/hooks";
 import type { EventItem } from "./types";
-import { t, fmt, relDay } from "./i18n";
+import { fmt, plain, relDay, t } from "./i18n";
 import { useBackButton } from "./tg";
-import { eventStyle, isFounder, tilt } from "./fx";
-import { getSeasonLogo } from "./season";
+import { isFounder } from "./fx";
+import { Palm } from "./look/Palm";
+import { Drift, Firs, Garland, type Fir } from "./look/Winter";
 
 const P = { fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round" } as const;
 
@@ -28,43 +29,42 @@ export const Icon = {
   lock: () => <svg viewBox="0 0 24 24" {...P}><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" /></svg>,
   globe: () => <svg viewBox="0 0 24 24" {...P}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" /></svg>,
   plane: () => <svg viewBox="0 0 24 24" {...P}><path d="M21.5 4.5 2.5 11l7 2.5 2.5 7 9.5-16z" /></svg>,
-  // рисованный лист — фирменный знак
-  leaf: () => (
-    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 52C10 30 24 12 52 10c2 26-14 42-38 42z" />
-      <path d="M12 52C22 40 32 30 44 20M24 40l-1-9M31 33l8-1M28 36l-3-6" />
-    </svg>
-  ),
+  sun: () => <svg viewBox="0 0 24 24" {...P}><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" /></svg>,
+  moon: () => <svg viewBox="0 0 24 24" {...P}><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>,
+  close: () => <svg viewBox="0 0 24 24" {...P}><path d="M6 6l12 12M18 6 6 18" /></svg>,
+  file: () => <svg viewBox="0 0 24 24" {...P}><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4M9 12h6M9 16h6" /></svg>,
+  image: () => <svg viewBox="0 0 24 24" {...P}><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m4 17 5-4 3.5 3 3-2.5 4.5 4" /></svg>,
+  alert: () => <svg viewBox="0 0 24 24" {...P}><path d="M12 4 2.8 20h18.4z" /><path d="M12 10v4.5M12 17.5v.01" /></svg>,
+  down: () => <svg viewBox="0 0 24 24" {...P}><path d="M12 4v11m-5-4.500 5 5 5-5M5 20h14" /></svg>,
+  sound: () => <svg viewBox="0 0 24 24" {...P}><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11" /></svg>,
+  mute: () => <svg viewBox="0 0 24 24" {...P}><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5" /></svg>,
 };
 
-/** Логотип Yashil Qo'llar (ладонь с ростком) в круге — как печать организации. */
-export function Seal({ size = 44 }: { size?: number }) {
+const CORNER: Fir[] = [{ x: 0.7, h: 0.5, near: 0.1 }, { x: 0.8, h: 0.72, near: 0.45 }, { x: 0.96, h: 1, near: 0.9 }];
+
+/** Шапка экрана: зимнее небо, крупный заголовок с оранжевой точкой, ели и сугроб, на котором лежит остальное. */
+export function Head({ title, children }: { title?: string; children?: ComponentChildren }) {
   return (
-    <span class="seal" style={{ width: size, height: size }}>
-      <img src={getSeasonLogo()} alt="Yashil Qo'llar" />
-    </span>
+    <header class="head">
+      <Garland />
+      <Firs firs={CORNER} />
+      <div class="head-in">{title && <h1>{title}<i>.</i></h1>}{children}</div>
+      <Drift seed={(title || "").length + 4} />
+    </header>
   );
 }
 
 export function Avatar({ src, name, size = 44 }: { src: string | null; name: string; size?: number }) {
   const letter = (name || "?").trim().charAt(0).toUpperCase();
   return (
-    <div class="avatar" style={{ width: size, height: size, fontSize: size * 0.42 }}>
+    <span class="avatar" style={{ width: size, height: size, fontSize: size * 0.4 }}>
       {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : letter}
-    </div>
+    </span>
   );
 }
 
-/** Редакционный заголовок раздела: «01 — Ближайшее мероприятие». */
-export function SecHead({ n, title, action }: { n: string; title: string; action?: ComponentChildren }) {
-  return (
-    <div class="sechead">
-      <span class="sechead-n">{n}</span>
-      <h2>{title}</h2>
-      <span class="sechead-rule" />
-      {action}
-    </div>
-  );
+export function SecHead({ title, action }: { title: string; action?: ComponentChildren }) {
+  return <div class="sechead"><h2>{title}</h2>{action}</div>;
 }
 
 export function seatsInfo(e: EventItem) {
@@ -73,128 +73,64 @@ export function seatsInfo(e: EventItem) {
   return { reg, left, pct: e.max ? Math.min(100, Math.round((reg / e.max) * 100)) : 0, full: left === 0 };
 }
 
-export function StatusPill({ e }: { e: EventItem }) {
-  if (e.my_status === "attended") return <span class="tag tag-ok"><Icon.check />{t("attended")}</span>;
-  if (e.my_status) return <span class="tag tag-ok"><Icon.check />{t("registered")}</span>;
+/** Что сейчас с местом: записан, был, мест нет, сколько осталось. */
+export function Status({ e, foreign }: { e: EventItem; foreign?: boolean }) {
+  if (e.my_status) return <span class="st ok"><Icon.check />{t(e.my_status === "attended" ? "attended" : "registered")}</span>;
+  if (foreign) return <span class="st">{t("otherRegion")}</span>;
   const s = seatsInfo(e);
-  if (s.full) return <span class="tag tag-muted">{t("full")}</span>;
-  if (s.left <= 10) return <span class="tag tag-warn">{t("spotsLeft", { n: s.left })}</span>;
-  return null;
+  return s.full ? <span class="st">{t("full")}</span> : <span class={`st ${s.left <= 10 ? "few" : ""}`}>{t("seats", { n: s.left })}</span>;
 }
 
-/** Мероприятие как билет: основная часть + отрывной корешок с датой. */
-export function EventCard({ e, onOpen, showRegion, compact, foreign }: {
-  e: EventItem; onOpen: () => void; showRegion?: boolean; compact?: boolean; foreign?: boolean;
-}) {
-  const s = seatsInfo(e);
-  const rel = relDay(e.date);
+/** Мероприятие строкой: крупное число слева, как в афише. */
+export function EventRow({ e, onOpen, showRegion, foreign }: { e: EventItem; onOpen: () => void; showRegion?: boolean; foreign?: boolean }) {
+  const place = [showRegion ? e.region_label : "", e.location].filter((x) => x && x.trim().length > 1).join(", ");
   return (
-    <button class={`ticket tap ${compact ? "compact" : ""}`} style={eventStyle(e.id)} onClick={onOpen}>
-      {e.photo && !compact && (
-        <div class="ticket-photo"><img src={e.photo} alt="" loading="lazy" decoding="async" /></div>
-      )}
-      <div class="ticket-row">
-        <div class="ticket-main">
-          <div class="ticket-kicker">
-            <span class="ticket-no">№ {String(e.id).padStart(4, "0")}</span>
-            {rel && <span class="ticket-rel">{rel}</span>}
-          </div>
-          <div class="ticket-title">{e.title}</div>
-          <div class="meta">
-            <span><Icon.pin />{showRegion ? `${e.location} · ${e.region_label}` : e.location}</span>
-          </div>
-          <div class="ticket-seats">
-            <div class="dots">
-              {Array.from({ length: 10 }, (_, i) => <i key={i} class={i < Math.round(s.pct / 10) ? "on" : ""} />)}
-            </div>
-            <span class="mono small">{s.reg}/{e.max}</span>
-          </div>
-          {foreign && !e.my_status ? <span class="tag tag-muted"><Icon.pin />{t("otherRegion")}</span> : <StatusPill e={e} />}
-        </div>
-        <div class="ticket-stub">
-          <span class="stub-day">{fmt.day(e.date)}</span>
-          <span class="stub-mon">{fmt.monthShort(e.date)}</span>
-          <span class="stub-time">{fmt.time(e.date)}</span>
-          <span class="stub-admit">{t("admit")}</span>
-        </div>
-      </div>
+    <button class="ev tap" onClick={onOpen}>
+      <span class="ev-date"><b>{fmt.day(e.date)}</b><small>{fmt.monthShort(e.date)}</small></span>
+      <span class="ev-main">
+        <b>{plain(e.title)}</b>
+        <span>{relDay(e.date) ?? fmt.weekday(e.date)}, {fmt.time(e.date)}{place && <>. {place}</>}</span>
+        <Status e={e} foreign={foreign} />
+      </span>
     </button>
-  );
-}
-
-/** Табло с перекидными цифрами (как на вокзале). */
-export function Flap({ value, label }: { value: number; label: string }) {
-  const v = String(value).padStart(2, "0");
-  return (
-    <div class="flap">
-      <div class="flap-digits">{v.split("").map((d, i) => <span key={i + d} class="flap-d">{d}</span>)}</div>
-      <small>{label}</small>
-    </div>
-  );
-}
-
-/** Печать в паспорте за посещённое мероприятие. */
-export function Stamp({ title, date, seed }: { title: string; date: string; seed: number }) {
-  const inks = ["#3f9d63", "#d4623a", "#3f86a8", "#b34a6c", "#7f9a35"];
-  return (
-    <div class={`stamp stamp-${seed % 3}`} style={{ "--ink-s": inks[seed % inks.length], transform: `rotate(${tilt(seed, 9)})` } as any}>
-      <span class="stamp-top">YASHIL QO'LLAR</span>
-      <b class="stamp-title">{title}</b>
-      <span class="stamp-date">{fmt.dayMonth(date)} · {new Date(date).getFullYear()}</span>
-      <span class="stamp-ok">✓</span>
-    </div>
   );
 }
 
 /** Шторка снизу поверх экрана; закрывается системной кнопкой «назад» Telegram. */
 export function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ComponentChildren }) {
   useEffect(() => useBackButton(open, onClose), [open]);
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-  }, [open]);
+  useEffect(() => { document.body.style.overflow = open ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [open]);
   if (!open) return null;
   return (
     <div class="sheet-wrap" onClick={onClose}>
-      <div class="sheet" onClick={(ev) => ev.stopPropagation()}>
-        <div class="grab" />
+      <div class="sheet" role="dialog" aria-modal="true" onClick={(ev) => ev.stopPropagation()}>
+        <button class="sheet-x tap" onClick={onClose} aria-label={t("close")}><Icon.close /></button>
         {children}
       </div>
     </div>
   );
 }
 
-export function Seg<T extends string>({ value, options, onChange }: {
-  value: T; options: [T, string][]; onChange: (v: T) => void;
-}) {
+export function Seg<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
   return (
     <div class="seg">
-      {options.map(([v, label]) => (
-        <button key={v} class={`tap ${value === v ? "on" : ""}`} onClick={() => onChange(v)}>{label}</button>
-      ))}
+      {options.map(([v, label]) => <button key={v} aria-pressed={value === v} class={value === v ? "on" : ""} onClick={() => onChange(v)}>{label}</button>)}
     </div>
   );
 }
 
-export function Empty({ title, text }: { icon?: string; title: string; text?: string }) {
+export function Empty({ title, text, children }: { title: string; text?: string; children?: ComponentChildren }) {
   return (
     <div class="empty">
-      <Seal size={56} />
-      <div class="empty-title">{title}</div>
-      {text && <div class="muted">{text}</div>}
+      <Palm fill={0.04} lights={false} />
+      <div><b>{title}</b>{text && <p>{text}</p>}{children}</div>
     </div>
   );
 }
 
-/** Золотая отметка основателя — рядом с именем везде, где человек появляется. */
-export function FounderMark({ size = 18 }: { size?: number }) {
-  return (
-    <span class="founder-mark" title={t("founder")} style={{ width: size, height: size }}>
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 14.6 8.3 21.4 8.9 16.2 13.3 17.8 20 12 16.4 6.2 20 7.8 13.3 2.6 8.9 9.4 8.3z" /></svg>
-    </span>
-  );
-}
+export const Wait = () => <div class="wait" aria-busy="true"><i /><i /><i /></div>;
 
-/** Имя + отметка основателя. */
+/** Имя, у основателей со звездой. */
 export function Name({ name, role }: { name: string; role?: string | null }) {
-  return <span class="name-line">{name}{isFounder(role) && <FounderMark />}</span>;
+  return <span class="name">{name}{isFounder(role) && <svg class="star" viewBox="0 0 24 24" role="img" aria-label={t("founder")}><path fill="currentColor" d="M12 2l2.900 6.300 6.900.8-5.100 4.700 1.400 6.800L12 17.200l-6.100 3.400 1.400-6.800L2.200 9.100l6.900-.8z" /></svg>}</span>;
 }

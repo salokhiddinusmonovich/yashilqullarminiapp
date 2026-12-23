@@ -2,11 +2,20 @@
 // и поднять APP_VERSION: у всех один раз откроется окно «Что нового».
 import type { Lang } from "./types";
 
-export const APP_VERSION = "1.8.0";
+export const APP_VERSION = "2.0.0";
 
 interface Release { v: string; date: Record<Lang, string>; items: Record<Lang, string[]> }
 
 export const CHANGELOG: Release[] = [
+  {
+    v: "2.0",
+    date: { uz: "Dekabr, 2026", ru: "Декабрь 2026", en: "December 2026" },
+    items: {
+      uz: ["Yangi ko'rinish, sayt bilan bir xil uslubda", "Kaft endi sizniki: ballaringiz bilan pastdan yuqoriga to'ladi", "Yorug' va qorong'i mavzu bitta tugma bilan", "Asosiy ekran soddalashdi, tafsilotlar Profilda"],
+      ru: ["Новый вид, в одном стиле с сайтом", "Ладонь теперь ваша: она заполняется баллами снизу вверх", "Светлая и тёмная тема одной кнопкой", "Главная стала проще, подробности лежат в Профиле"],
+      en: ["A new look that matches the website", "The hand is yours now: your points fill it from the bottom up", "Light and dark theme in one tap", "A simpler home screen, with the details in your profile"],
+    },
+  },
   {
     v: "1.8",
     date: { uz: "Dekabr, 2026", ru: "Декабрь 2026", en: "December 2026" },

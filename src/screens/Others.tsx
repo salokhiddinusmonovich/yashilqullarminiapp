@@ -1,18 +1,21 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Bootstrap, Dashboard, Lang, RegionRow, TeamMember, Top as TopData } from "../types";
-import { t, fmt, LANG_LABELS, type Key } from "../i18n";
+import { fmt, LANG_LABELS, plain, pts, t, type Key } from "../i18n";
 import { api } from "../api";
-import { Avatar, Empty, Icon, Name, Seg, SecHead, Stamp } from "../ui";
+import { Avatar, Empty, Head, Icon, Name, Seg, SecHead, Wait } from "../ui";
 import { getThemePref, haptic, openLink, setThemePref, share, type ThemePref } from "../tg";
-import { badgesFor, isFounder, tilt } from "../fx";
-import { PassportCard } from "./Home";
+import { badgesFor, isFounder } from "../fx";
+import { ImpactCard } from "./Impact";
+import { Months } from "./Months";
+import { Clearing } from "../look/Winter";
+import { Badges, Past, PersonHead } from "./People";
 import { PointsCard } from "./Dashboard";
 import { APP_VERSION } from "../version";
 import { EditProfile, PasswordSheet } from "./ProfileEdit";
 
 const QR_KEY = "yq_qr_v1";
 
-// ─────────────────── QR — посадочный талон ───────────────────
+// ─────────────────── QR ───────────────────
 
 export function QR({ data }: { data: Bootstrap }) {
   // QR у человека не меняется — кэшируем SVG, чтобы на мероприятии
@@ -30,35 +33,17 @@ export function QR({ data }: { data: Bootstrap }) {
   }, []);
 
   return (
-    <div class="screen qr-screen">
-      <div class="pass">
-        <div class="pass-top">
-          <span class="mono label-xs">{t("passTitle").toUpperCase()} · YASHIL QO'LLAR</span>
-          <div class="pass-person">
-            <Avatar src={data.user.photo} name={data.user.fullname} size={44} />
-            <div>
-              <b>{data.user.fullname}</b>
-              <div class="mono small">№ {String(data.user.id).padStart(6, "0")} · {data.user.balance} {t("points")}</div>
-            </div>
-          </div>
-          {next && (
-            <div class="pass-grid mono">
-              <div><small>{t("tabEvents").toUpperCase()}</small><b>{next.title}</b></div>
-              <div><small>{t("dateLbl").toUpperCase()}</small><b>{new Date(next.date).getDate()}.{String(new Date(next.date).getMonth() + 1).padStart(2, "0")}</b></div>
-            </div>
-          )}
+    <>
+      <Head title={t("qrTitle")}><p>{t("qrHint")}</p></Head>
+      <div class="sheet-body">
+        <div class="pass">
+          <div class="pass-qr">{svg ? <div dangerouslySetInnerHTML={{ __html: svg }} /> : <div class="qr-wait" />}</div>
+          <div class="pass-who"><Avatar src={data.user.photo} name={data.user.fullname} size={48} /><div><b>{data.user.fullname}</b><span>№ {data.user.id}, {data.user.balance} {pts(data.user.balance)}</span></div></div>
         </div>
-        <div class="perf light" />
-        <div class="pass-qr">
-          {svg ? <div class="qr-svg" dangerouslySetInnerHTML={{ __html: svg }} /> : <div class="qr-skel" />}
-        </div>
-        <div class="pass-foot">
-          <b>{t("qrTitle")}</b>
-          <span>{t("qrHint")}</span>
-        </div>
+        {next && <p class="pass-next"><b>{plain(next.title)}</b>{fmt.dayMonthLong(next.date)}, {fmt.time(next.date)}. {next.location}</p>}
+        <p class="soft">{t("qrTip")}</p>
       </div>
-      <div class="tip">{t("qrTip")}</div>
-    </div>
+    </>
   );
 }
 
@@ -83,62 +68,59 @@ export function Top({ onOpenProfile }: { onOpenProfile: (id: number) => void }) 
   const open = (id: number) => { haptic("light"); onOpenProfile(id); };
 
   return (
-    <div class="screen">
-      <h1 class="title">{tab === "rating" ? t("topTitle") : tab === "team" ? t("tabTeam") : t("tabRegions")}</h1>
+    <>
+      <Head title={tab === "rating" ? t("tabRating") : tab === "team" ? t("tabTeam") : t("tabRegions")} />
+      <div class="sheet-body">
       <Seg<TopTab> value={tab} onChange={(v) => { haptic("light"); setTab(v); }}
         options={[["rating", t("tabRating")], ["regions", t("tabRegions")], ["team", t("tabTeam")]]} />
-      <div class="gap-y" />
 
       {tab === "rating" && (!d ? (failed ? (
         <div class="err-box">
           <Empty title={t("errTitle")} text={t("errText")} />
-          <button class="btn btn-ghost tap" onClick={() => { haptic("light"); loadTop(); }}>{t("retry")}</button>
+          <button class="btn btn-line tap" onClick={() => { haptic("light"); loadTop(); }}>{t("retry")}</button>
         </div>
-      ) : <div class="skel-list" />) : (
+      ) : <Wait />) : (
         <>
           <div class="podium">
             {[d.top[1], d.top[0], d.top[2]].map((p, i) => p && (
               <button class={`pod pod-${[2, 1, 3][i]} tap`} key={p.id} onClick={() => open(p.id)}>
-                <Avatar src={p.photo} name={p.fullname} size={[58, 72, 58][i]} />
-                <span class="medal" style={{ transform: `rotate(${tilt(i + 1, 10)})` }}>{[2, 1, 3][i]}</span>
-                <div class="pod-name"><Name name={p.me ? t("you") : p.fullname.split(" ")[0]} role={p.role} /></div>
-                <div class="pod-pts mono">{p.balance}</div>
+                <Avatar src={p.photo} name={p.fullname} size={[60, 76, 60][i]} />
+                <b><Name name={p.me ? t("you") : p.fullname.split(" ")[0]} role={p.role} /></b>
+                <span class="pod-hill"><b>{[2, 1, 3][i]}</b><small>{p.balance}</small></span>
               </button>
             ))}
           </div>
           <div class="board-list">
             {d.top.slice(3).map((p, i) => (
               <button class={`board-row tap ${p.me ? "me" : ""}`} key={p.id} onClick={() => open(p.id)}>
-                <span class="board-place mono">{String(i + 4).padStart(2, "0")}</span>
-                <Avatar src={p.photo} name={p.fullname} size={34} />
+                <span class="board-place">{i + 4}</span>
+                <Avatar src={p.photo} name={p.fullname} size={40} />
                 <span class="lname"><Name name={p.me ? `${p.fullname} · ${t("you")}` : p.fullname} role={p.role} /></span>
-                <b class="mono">{p.balance}</b>
+                <b>{p.balance}</b>
               </button>
             ))}
           </div>
           <div class="myplace">
-            <span class="mono label-xs">{t("myPlace").toUpperCase()}</span>
-            <b class="display">#{d.my_place}</b>
-            <span class="mono">{d.my_balance} {t("points")}</span>
+            <span>{t("myPlace")}</span><b>{d.my_place}</b><span>{d.my_balance} {pts(d.my_balance)}</span>
           </div>
         </>
       ))}
 
-      {tab === "regions" && (!regs ? <div class="skel-list" /> : regs.regions.length === 0 ? <Empty title={t("notFound")} /> : (
+      {tab === "regions" && (!regs ? <Wait /> : regs.regions.length === 0 ? <Empty title={t("notFound")} /> : (
         <>
-          <p class="muted small team-hint">{t("regHint")}</p>
+          <p class="soft">{t("regHint")}</p>
           <div class="regions">
             {regs.regions.map((r, i) => {
               const max = Math.max(1, regs.regions[0].month);
               return (
-                <div key={r.key} class={`region-row ${r.key === regs.mine ? "me" : ""} ${i < 3 ? "top" + (i + 1) : ""}`}>
-                  <span class="board-place mono">{i < 3 ? ["🥇", "🥈", "🥉"][i] : String(i + 1).padStart(2, "0")}</span>
+                <div key={r.key} class={`region-row ${r.key === regs.mine ? "me" : ""}`}>
+                  <span class="board-place">{i + 1}</span>
                   <div class="region-main">
-                    <b>{r.label}{r.key === regs.mine && <span class="region-mine mono">{t("regMine")}</span>}</b>
+                    <b>{r.label}{r.key === regs.mine && <span class="region-mine">{t("regMine")}</span>}</b>
                     <div class="bar"><i style={{ width: `${Math.round((r.month / max) * 100)}%` }} /></div>
-                    <small class="muted">{r.total} {t("regTotal")} · {r.volunteers} {t("regVols")}</small>
+                    <small>{t("regTotal")} {r.total}, {t("regVols")} {r.volunteers}</small>
                   </div>
-                  <div class="region-num"><b class="mono">{r.month}</b><small class="muted">{t("regMonth")}</small></div>
+                  <div class="region-num"><b>{r.month}</b><small>{t("regMonth")}</small></div>
                 </div>
               );
             })}
@@ -146,16 +128,16 @@ export function Top({ onOpenProfile }: { onOpenProfile: (id: number) => void }) 
         </>
       ))}
 
-      {tab === "team" && (!team ? <div class="skel-list" /> : team.length === 0 ? <Empty title={t("teamEmpty")} /> : (
+      {tab === "team" && (!team ? <Wait /> : team.length === 0 ? <Empty title={t("teamEmpty")} /> : (
         <>
-          <p class="muted small team-hint">{t("teamHint")}</p>
-          <div class="team">
+          <p class="soft">{t("teamHint")}</p>
+          <div class="rows">
             {team.map((m) => (
               <button key={m.id} class={`member tap ${isFounder(m.role) ? "founder" : ""}`} onClick={() => open(m.id)}>
                 <Avatar src={m.photo} name={m.fullname} size={52} />
                 <div class="member-text">
                   <b><Name name={m.fullname} role={m.role} /></b>
-                  <span class="mono small">{isFounder(m.role) ? t("founder") : m.role_label}</span>
+                  <span>{isFounder(m.role) ? t("founder") : plain(m.role_label)}</span>
                 </div>
                 <Icon.chevron />
               </button>
@@ -163,67 +145,56 @@ export function Top({ onOpenProfile }: { onOpenProfile: (id: number) => void }) 
           </div>
         </>
       ))}
-    </div>
+      </div>
+    </>
   );
 }
 
-// ─────────────────── Профиль — паспорт ───────────────────
+// ─────────────────── Профиль ───────────────────
 
 export function Profile({ data, dash, editing, setEditing, onLang, onData, onWhatsNew, onImpact }: {
   data: Bootstrap; dash: Dashboard | null; editing: boolean; setEditing: (v: boolean) => void; onLang: (l: Lang) => void; onData: (d: Bootstrap) => void; onWhatsNew: () => void; onImpact?: (id: number) => void;
 }) {
   const { user, history } = data;
   const [theme, setTheme] = useState<ThemePref>(getThemePref());
+  const [all, setAll] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
-  const badges = badgesFor(data);
   const site = "https://yashilqollar.uz";
 
   return (
-    <div class="screen">
-      <div class="title-row">
-        <h1 class="title">{t("tabProfile")}</h1>
-        <button class="btn btn-line small-btn tap" onClick={() => setEditing(true)}><Icon.edit />{t("edit")}</button>
-      </div>
-
-      <PassportCard user={user} onGo={() => setEditing(true)} />
+    <>
+      <Head><PersonHead user={user} /></Head>
+      <div class="sheet-body">
+      <button class="btn btn-line tap" onClick={() => setEditing(true)}><Icon.edit />{t("edit")}</button>
 
       {dash && <PointsCard d={dash} />}
 
-      <SecHead n="01" title={t("stamps")} action={<span class="mono small muted">{history.length}</span>} />
-      {history.length ? (
-        <div class="stamps">
-          {history.map((h, i) => h.has_impact && onImpact ? (
-            <button key={h.id} class="stamp-btn tap" onClick={() => onImpact(h.id)} aria-label={t("impOpen")}>
-              <Stamp title={h.title} date={h.date} seed={h.id + i} /><span class="stamp-imp mono">📊 {t("impOpen")}</span>
-            </button>
-          ) : <Stamp key={h.id} title={h.title} date={h.date} seed={h.id + i} />)}
-        </div>
-      ) : (
-        <Empty title={t("stampsEmpty")} />
-      )}
+      {data.impact && data.impact.events > 0 && <ImpactCard impact={data.impact} />}
+      <Months history={history} />
+
+      <section>
+        <SecHead title={t("stamps")} action={<span class="soft">{history.length}</span>} />
+        {history.length ? <div class="rows">{(all ? history : history.slice(0, 4)).map((h) => <Past key={h.id} title={h.title} date={h.date} onOpen={h.has_impact && onImpact ? () => onImpact(h.id) : undefined} />)}
+          {!all && history.length > 4 && <button class="link tap" onClick={() => setAll(true)}>{t("seeAll")}</button>}</div>
+          : <p class="soft">{t("stampsEmpty")}</p>}
+      </section>
 
       <Certificates history={history} />
       {data.cv_url && (
         <button class="cvbtn tap" onClick={() => openLink(data.cv_url!)}>
-          <span class="cvbtn-ico">📄</span>
+          <Icon.file />
           <span class="cvbtn-text"><b>{t("cvBtn")}</b><small>{t("cvHint")}</small></span>
           <Icon.chevron />
         </button>
       )}
 
-      <SecHead n="02" title={t("badges")} action={<span class="mono small muted">{badges.filter((b) => b.done).length}/{badges.length}</span>} />
-      <div class="patches">
-        {badges.map((b, i) => (
-          <div key={b.id} class={`patch big ${b.done ? "done" : ""}`} style={{ transform: `rotate(${tilt(i + 7, 5)})` }}>
-            <span class="patch-ico">{b.icon}</span>
-            <b class="patch-name">{t(b.name)}</b>
-            <small>{t(b.desc)}</small>
-            {!b.done && b.progress && <span class="mono patch-prog">{b.progress[0]}/{b.progress[1]}</span>}
-          </div>
-        ))}
-      </div>
+      <Badges items={badgesFor(data)} />
 
-      <SecHead n="03" title={t("accounts")} />
+      <details class="settings">
+        <summary>{t("settings")}</summary>
+
+      <section>
+      <SecHead title={t("accounts")} />
       <div class="accounts">
         <div class="acc">
           <span class="acc-ico tg"><Icon.send /></span>
@@ -231,7 +202,7 @@ export function Profile({ data, dash, editing, setEditing, onLang, onData, onWha
             <b>Telegram</b>
             <small>{user.username ? `@${user.username}` : `ID ${user.tg_id}`}</small>
           </div>
-          <span class="tag tag-ok"><Icon.check />{t("connected")}</span>
+          <span class="st ok"><Icon.check />{t("connected")}</span>
         </div>
 
         <div class="acc">
@@ -242,11 +213,11 @@ export function Profile({ data, dash, editing, setEditing, onLang, onData, onWha
               {user.email && user.has_password ? t("accSiteOn", { email: user.email })
                 : user.email ? t("accSiteNoPw") : t("accSiteNoEmail")}
             </small>
-            <small class="muted">{t("accSiteTg")}</small>
+            <small>{t("accSiteTg")}</small>
           </div>
           {user.email && user.has_password
-            ? <span class="tag tag-ok"><Icon.check />{t("connected")}</span>
-            : <span class="tag tag-muted">{t("notConnected")}</span>}
+            ? <span class="st ok"><Icon.check />{t("connected")}</span>
+            : <span class="st">{t("notConnected")}</span>}
         </div>
         <div class="acc-actions">
           {!user.email && <button class="btn btn-line tap" onClick={() => setEditing(true)}>{t("addEmail")}</button>}
@@ -262,67 +233,63 @@ export function Profile({ data, dash, editing, setEditing, onLang, onData, onWha
           <div class="acc">
             <span class="acc-ico google">G</span>
             <div class="acc-text"><b>Google</b><small>{user.email}</small></div>
-            <span class="tag tag-ok"><Icon.check />{t("connected")}</span>
+            <span class="st ok"><Icon.check />{t("connected")}</span>
           </div>
         )}
       </div>
 
-      <SecHead n="04" title={t("theme")} />
+      </section>
+      <section>
+      <SecHead title={t("theme")} />
       <Seg<ThemePref>
         value={theme}
         onChange={(v) => { haptic("light"); setTheme(v); setThemePref(v); }}
-        options={[["dark", t("themeDark")], ["light", t("themeLight")], ["auto", t("themeAuto")]]}
+        options={[["light", t("themeLight")], ["dark", t("themeDark")], ["auto", t("themeAuto")]]}
       />
 
-      <SecHead n="05" title={t("language")} />
+      </section>
+      <section>
+      <SecHead title={t("language")} />
       <Seg<Lang>
         value={user.lang}
         onChange={(l) => { haptic("light"); onLang(l); }}
         options={(Object.keys(LANG_LABELS) as Lang[]).map((l) => [l, LANG_LABELS[l]])}
       />
+      </section>
+      </details>
 
-      {data.referral && (
-        <div class="refbox">
-          <span class="refbox-ico">👥</span>
-          <div>
-            <b>{t("refTitle")}</b>
-            <small>{t("refStats", { invited: data.referral.invited, joined: data.referral.joined, earned: data.referral.joined * data.referral.bonus })}</small>
-            <small class="muted">{t("refHint", { bonus: data.referral.bonus })}</small>
-          </div>
+      <section>
+        <SecHead title={t("refTitle")} />
+        {data.referral && <><p>{t("refStats", { invited: data.referral.invited, joined: data.referral.joined, earned: data.referral.joined * data.referral.bonus })}</p>
+          <p class="soft">{t("refHint", { bonus: data.referral.bonus })}</p></>}
+        <div class="pair">
+          <button class="btn btn-line tap" onClick={() => share(data.referral?.link ?? `https://t.me/${data.bot_username}`, t("inviteMsg"))}><Icon.plane />{t("inviteBtn")}</button>
+          <button class="btn btn-line tap" onClick={() => openLink(`https://t.me/${data.bot_username}`)}>{t("openBot")}</button>
         </div>
-      )}
-      <div class="row gap wide">
-        <button class="btn btn-line grow-btn tap" onClick={() => share(data.referral?.link ?? `https://t.me/${data.bot_username}`, t("inviteMsg"))}>
-          <Icon.plane />{t("inviteBtn")}
-        </button>
-        <button class="btn btn-line grow-btn tap" onClick={() => openLink(`https://t.me/${data.bot_username}`)}>
-          <Icon.send />{t("openBot")}
-        </button>
-      </div>
+      </section>
 
       <div class="credit">
-        <span>Made with <i>♥</i> by</span>
-        <b>Salokhiddin Usmonov</b>
-        <small class="mono">YASHIL QO'LLAR · {new Date().getFullYear()}</small>
-        <button class="ver tap mono" onClick={onWhatsNew}>v{APP_VERSION} · {t("whatsNew")} →</button>
+        <span>Made by <b>Salokhiddin Usmonov</b>, Yashil Qo'llar, {new Date().getFullYear()}</span>
+        <button class="link tap" onClick={onWhatsNew}>{t("whatsNew")}, {APP_VERSION}</button>
+      </div>
+      <Clearing />
       </div>
 
       <EditProfile key={String(editing)} data={data} open={editing} onClose={() => setEditing(false)} onSaved={onData} />
       <PasswordSheet data={data} open={pwOpen} onClose={() => setPwOpen(false)} onSaved={onData} />
-    </div>
+    </>
   );
 }
 
-/** Сезон по дате: «🍂 Kuz 2025», «❄️ Qish 2025–26» (декабрь — начало зимы следующего года). Как на сервере. */
+/** Сезон по дате: «Kuz 2025», «Qish 2025–26» (декабрь — начало зимы следующего года). Как на сервере. */
 function seasonOf(iso: string): { key: number; label: string } {
   const d = new Date(iso); const m = d.getMonth() + 1; const y = d.getFullYear();
   const s = m >= 3 && m <= 5 ? "bahor" : m >= 6 && m <= 8 ? "yoz" : m >= 9 && m <= 11 ? "kuz" : "qish";
-  const emoji = { kuz: "🍂", qish: "❄️", bahor: "🌸", yoz: "☀️" }[s];
-  if (s === "qish") { const start = m === 12 ? y : y - 1; return { key: start * 10 + 4, label: `${emoji} ${t("s_qish")} ${start}–${String(start + 1).slice(2)}` }; }
-  return { key: y * 10 + { bahor: 1, yoz: 2, kuz: 3 }[s], label: `${emoji} ${t(`s_${s}` as Key)} ${y}` };
+  if (s === "qish") { const start = m === 12 ? y : y - 1; return { key: start * 10 + 4, label: `${t("s_qish")} ${start}–${String(start + 1).slice(2)}` }; }
+  return { key: y * 10 + { bahor: 1, yoz: 2, kuz: 3 }[s], label: `${t(`s_${s}` as Key)} ${y}` };
 }
 
-/** 🎓 Мои сертификаты: по сезонам, миниатюры, «Открыть» (PDF) и «Прислать в бот». */
+/** Мои сертификаты: по сезонам, миниатюры, «Открыть» (PDF) и «Прислать в бот». */
 function Certificates({ history }: { history: Bootstrap["history"] }) {
   const items = history.filter((h) => h.cert);
   const groups: { key: number; label: string; items: typeof items }[] = [];
@@ -337,24 +304,24 @@ function Certificates({ history }: { history: Bootstrap["history"] }) {
     try { await api.certSend(pid); setSent((x) => ({ ...x, [pid]: true })); haptic("success"); } catch { haptic("error"); }
   }
   return (
-    <>
-      <SecHead n="🎓" title={t("certs")} action={<span class="mono small muted">{items.length}</span>} />
-      {items.length === 0 ? <Empty title={t("certNone")} /> : (
+    <section>
+      <SecHead title={t("certs")} action={<span class="soft">{items.length}</span>} />
+      {items.length === 0 ? <p class="soft">{t("certNone")}</p> : (
         <>
           {groups.map((g) => (
           <div key={g.key}>
-          <div class="season-head"><b>{g.label}</b><span class="mono small muted">{g.items.length}</span></div>
+          <h3>{g.label}</h3>
           <div class="certs">
             {g.items.map((h) => (
               <div class="cert-card" key={h.cert!.pid}>
                 <button class="cert-thumb tap" onClick={() => openLink(h.cert!.pdf)}>
                   <img src={h.cert!.jpg} alt="" loading="lazy" />
                 </button>
-                <b class="cert-title">{h.title}</b>
-                <small class="mono muted">{fmt.dayMonthLong(h.date)} · № {h.cert!.number}</small>
+                <b class="cert-title">{plain(h.title)}</b>
+                <small>{fmt.dayMonthLong(h.date)}, № {h.cert!.number}</small>
                 <div class="cert-actions">
-                  <button class="btn btn-line btn-small tap" onClick={() => openLink(h.cert!.pdf)}>{t("certOpen")}</button>
-                  <button class="btn btn-small tap" disabled={sent[h.cert!.pid]} onClick={() => send(h.cert!.pid)}>
+                  <button class="link tap" onClick={() => openLink(h.cert!.pdf)}>{t("certOpen")}</button>
+                  <button class="link tap" disabled={sent[h.cert!.pid]} onClick={() => send(h.cert!.pid)}>
                     {sent[h.cert!.pid] ? t("certSent") : t("certSend")}
                   </button>
                 </div>
@@ -363,9 +330,9 @@ function Certificates({ history }: { history: Bootstrap["history"] }) {
           </div>
           </div>
           ))}
-          <p class="muted small cert-hint">{t("certHint")}</p>
+          <p class="soft">{t("certHint")}</p>
         </>
       )}
-    </>
+    </section>
   );
 }

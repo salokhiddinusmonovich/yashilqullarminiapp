@@ -4,19 +4,24 @@ import type { Bootstrap, Dashboard, EventItem, Lang } from "./types";
 import { api, cachedBootstrap, login } from "./api";
 import { setLang, t } from "./i18n";
 import { haptic, openLink, tg } from "./tg";
-import { Icon } from "./ui";
+import { Icon, Wait } from "./ui";
+import { later } from "./later";
+import { Sky } from "./look/Winter";
+import { Wordmark } from "./look/Wordmark";
 import { Home } from "./screens/Home";
 import { Events, EventSheet } from "./screens/Events";
 import { Profile, QR, Top } from "./screens/Others";
-import { Scan } from "./screens/Scan";
 import { ProfileSheet } from "./screens/People";
 import { WhatsNew } from "./screens/WhatsNew";
 import { ImpactSheet } from "./screens/Impact";
-import { Wrapped } from "./screens/Wrapped";
 import { ProofSheet } from "./screens/Proofs";
 import { markWhatsNewSeen, shouldShowWhatsNew } from "./version";
 import { DEV_DATA } from "./dev";
-import { getSeason, getSeasonLogo } from "./season";
+import { getSeasonLogo } from "./season";
+
+// Нужны не всем и не сразу, поэтому лежат отдельно и не задерживают первый экран
+const Scan = later(() => import("./screens/Scan").then((m) => m.Scan), <Wait />);
+const Wrapped = later(() => import("./screens/Wrapped").then((m) => m.Wrapped));
 
 type Tab = "home" | "events" | "qr" | "scan" | "top" | "profile";
 type Status = "loading" | "ready" | "unregistered" | "error" | "outside";
@@ -96,12 +101,12 @@ export default function App() {
   }
 
   if (status === "loading") return <Splash />;
-  if (status === "outside") return <Message icon="📱" title={t("onlyTelegram")} />;
+  if (status === "outside") return <Message title={t("onlyTelegram")} />;
   if (status === "error") {
-    return <Message icon="📡" title={t("errTitle")} text={t("errText")} action={[t("retry"), () => { setStatus("loading"); load(); }]} />;
+    return <Message title={t("errTitle")} text={t("errText")} action={[t("retry"), () => { setStatus("loading"); load(); }]} />;
   }
   if (status === "unregistered" || !data) {
-    return <Message icon="🌱" title={t("unregTitle")} text={t("unregText")} action={[t("openBot"), () => openLink(`https://t.me/${bot}?start=`)]} />;
+    return <Message title={t("unregTitle")} text={t("unregText")} action={[t("openBot"), () => openLink(`https://t.me/${bot}?start=`)]} />;
   }
 
   const staff = data.user.is_staff;
@@ -122,9 +127,9 @@ export default function App() {
 
   return (
     <div class="app">
-      {getSeason() === "winter" && <Snow />}
+      <Sky />
       <main key={tab} class="fade">
-        {tab === "home" && <Home data={data} dash={dash} onDash={setDash} onEdit={() => { go("profile"); setEditing(true); }} onOpenEvent={setSheet} onGo={go} onImpact={(id) => { haptic("light"); setImpactId(id); }} onWrapped={() => { haptic("medium"); setWrOpen(true); }} onProofs={() => { haptic("light"); setProofsOpen(true); }} />}
+        {tab === "home" && <Home data={data} dash={dash} onDash={setDash} onEdit={() => { go("profile"); setEditing(true); }} onOpenEvent={setSheet} onGo={go} onWrapped={() => { haptic("medium"); setWrOpen(true); }} onProofs={() => { haptic("light"); setProofsOpen(true); }} />}
         {tab === "events" && <Events events={data.events} userRegion={data.user.region} onOpen={setSheet} />}
         {tab === "qr" && <QR data={data} />}
         {tab === "scan" && staff && <Scan regionLabel={scanRegion} admin={data.user.is_admin} />}
@@ -151,36 +156,18 @@ export default function App() {
   );
 }
 
-/** ❄ Тихий снег поверх фона: 26 снежинок на CSS, без JS-анимации; при «уменьшить движение» — нет. */
-function Snow() {
-  return (
-    <div class="snow" aria-hidden="true">
-      {Array.from({ length: 26 }, (_, i) => {
-        const r = (k: number) => ((i * 9301 + k * 49297) % 233280) / 233280;
-        return <i key={i} style={{ left: `${r(1) * 100}%`, width: `${3 + r(2) * 4}px`, height: `${3 + r(2) * 4}px`, opacity: 0.35 + r(3) * 0.5,
-          animationDuration: `${9 + r(4) * 10}s`, animationDelay: `${-r(5) * 18}s`, ["--sway" as string]: `${(r(6) - 0.5) * 60}px` }} />;
-      })}
-    </div>
-  );
-}
-
 function Splash() {
-  return (
-    <div class="splash">
-      <div class="splash-logo"><img src={getSeasonLogo()} alt="" /></div>
-      {getSeason() === "winter" && <Snow />}
-      <div class="splash-name display">Yashil Qo'llar</div>
-      <div class="mono label-xs">{t("passport").toUpperCase()}</div>
-    </div>
-  );
+  return <div class="splash"><Sky /><img src={getSeasonLogo()} alt="" /></div>;
 }
 
-function Message({ icon, title, text, action }: { icon: string; title: string; text?: string; action?: [string, () => void] }) {
+function Message({ title, text, action }: { title: string; text?: string; action?: [string, () => void] }) {
   return (
     <div class="splash">
-      <div class="big-emoji">{icon}</div>
-      <div class="msg-title">{title}</div>
-      {text && <div class="muted center">{text}</div>}
+      <Sky />
+      <img src={getSeasonLogo()} alt="" />
+      <Wordmark id="wm-msg" />
+      <h1>{title}</h1>
+      {text && <p>{text}</p>}
       {action && <button class="btn btn-primary tap" onClick={action[1]}>{action[0]}</button>}
     </div>
   );

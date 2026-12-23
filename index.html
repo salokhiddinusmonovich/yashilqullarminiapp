@@ -6,20 +6,29 @@
     <title>Yashil Qo'llar</title>
     <link rel="icon" href="/logo.jpg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.jpg" />
-    <!-- соединение с API и шрифтом — заранее, пока грузится скрипт -->
+    <!-- соединение с API заранее, пока грузится скрипт; шрифт свой, без запросов к Google -->
     <link rel="preconnect" href="https://api.yashilqollar.uz" crossorigin />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Unbounded — заголовки и цифры, Manrope — текст, JetBrains Mono — номера/даты. Все три с кириллицей. -->
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet" />
     <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
     <style>
-      /* фон до старта JS — без белой/чёрной вспышки */
-      html, body { margin: 0; background: #0e1712; }
+      /* первый кадр до старта JS: тот же фон и логотип, без вспышки */
+      html { background: #f6f1e7; }
+      html[data-theme="dark"] { background: #0c100e; }
+      body { margin: 0; }
+      .boot { height: 100vh; display: grid; place-items: center; }
+      .boot img { width: 132px; height: 132px; object-fit: contain; }
     </style>
+    <script>
+      try { if (localStorage.getItem("yq_theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot"><img id="boot" alt="" /></div></div>
+    <script>
+      (function (d) {
+        var m = d.getMonth(), n = d.getDate(), ny = (m === 11 && n >= 20) || (m === 0 && n <= 10);
+        document.getElementById("boot").src = "/brand/season-" + (ny ? "newyear" : m === 11 || m < 2 ? "winter" : m < 5 ? "spring" : m < 8 ? "summer" : "autumn") + ".svg";
+      })(new Date());
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

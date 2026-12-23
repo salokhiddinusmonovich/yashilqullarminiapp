@@ -1,4 +1,4 @@
-// 🎂 Поля анкеты, которые спрашивает и бот: дата рождения, занятие, регион и район.
+// Поля анкеты, которые спрашивает и бот: дата рождения, занятие, регион и район.
 import { useEffect, useState } from "preact/hooks";
 import type { ProfileOptions, ProfilePatch } from "../types";
 import { t, type Key } from "../i18n";
@@ -33,7 +33,7 @@ export function ProfileFields({ f, regions, errors, onChange }: {
       <label class="field">
         <span>{t("fBirth")}</span>
         <input type="date" value={f.birth_date ?? ""} min={yearsAgo(100)} max={yearsAgo(5)} onInput={(e) => onChange({ birth_date: val(e) })} />
-        {err("birth_date") || <small class="muted">{t("fBirthHint")}</small>}
+        {err("birth_date") || <small>{t("fBirthHint")}</small>}
       </label>
       <label class="field">
         <span>{t("fOccupation")}</span>

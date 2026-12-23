@@ -1,10 +1,10 @@
 import { useEffect, useState } from "preact/hooks";
 import type { EventItem } from "../types";
-import { t, fmt } from "../i18n";
-import { EventCard, Empty, Icon, Seg, Sheet, StatusPill, seatsInfo } from "../ui";
+import { fmt, plain, t } from "../i18n";
+import { Empty, EventRow, Head, Icon, Seg, Sheet, Status, Wait, seatsInfo } from "../ui";
 import { api } from "../api";
 import { haptic, openLink, share } from "../tg";
-import { confetti, eventStyle, sameRegion } from "../fx";
+import { confetti, sameRegion } from "../fx";
 
 type Filter = "mine" | "all" | "joined";
 
@@ -27,20 +27,20 @@ export function Events({ events, userRegion, onOpen }: {
     : all;
 
   return (
-    <div class="screen">
-      <h1 class="title">{t("tabEvents")}{list && <span class="title-count mono">{list.length}</span>}</h1>
+    <>
+      <Head title={t("tabEvents")} />
+      <div class="sheet-body">
       <Seg<Filter>
         value={filter}
         onChange={(v) => { haptic("light"); setFilter(v); }}
         options={[["mine", t("filterMine")], ["all", t("filterAll")], ["joined", t("filterJoined")]]}
       />
-      <div class="gap-y" />
       {list === null ? (
-        <div class="skel-list" />
+        <Wait />
       ) : list.length ? (
-        <div class="list stagger">
+        <div class="rows">
           {list.map((e) => (
-            <EventCard key={e.id} e={e} showRegion={filter === "all"} foreign={!sameRegion(userRegion, e.region)} onOpen={() => onOpen(e)} />
+            <EventRow key={e.id} e={e} showRegion={filter === "all"} foreign={!sameRegion(userRegion, e.region)} onOpen={() => onOpen(e)} />
           ))}
         </div>
       ) : (
@@ -49,7 +49,8 @@ export function Events({ events, userRegion, onOpen }: {
           text={filter === "joined" ? t("noNextHint") : userRegion || filter !== "mine" ? t("noEventsHint") : undefined}
         />
       )}
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -116,33 +117,21 @@ export function EventSheet({ e, bot, userRegion, onClose, onJoined, onShowQr }: 
 
   return (
     <Sheet open onClose={close}>
-      <div class="sheet-head" style={eventStyle(e.id)}>
-        {e.photo && <img class="sheet-photo" src={e.photo} alt="" />}
-        <div class="sheet-head-text">
-          <div class="ticket-kicker">
-            <span class="ticket-no">№ {String(e.id).padStart(4, "0")}</span>
-            <StatusPill e={e} />
-          </div>
-          <h2 class="sheet-title">{e.title}</h2>
-        </div>
-        <div class="perf" />
-      </div>
-      <div class="sheet-body">
+      {e.photo && <div class="sheet-photo capped"><img src={e.photo} alt="" /></div>}
+      <div class="sheet-pad">
+        <Status e={e} />
+        <h2 class="sheet-title">{plain(e.title)}</h2>
         <div class="facts">
-          <div><span class="fact-ico"><Icon.cal /></span><span>{fmt.full(e.date)}</span></div>
-          <div><span class="fact-ico"><Icon.clock /></span><span>{fmt.time(e.date)}</span></div>
-          <div><span class="fact-ico"><Icon.pin /></span><span>{e.location} · {e.region_label}</span></div>
+          <div><Icon.cal /><span>{fmt.full(e.date)}, {fmt.time(e.date)}</span></div>
+          <div><Icon.pin /><span>{[e.location, e.region_label].filter(Boolean).join(", ")}</span></div>
           <div>
-            <span class="fact-ico"><Icon.users /></span>
-            <span class="grow">{t("spots", { n: s.reg, max: e.max })}<div class="bar"><i style={{ width: `${s.pct}%` }} /></div></span>
+            <Icon.users />
+            <span>{t("spots", { n: s.reg, max: e.max })}<div class="bar"><i style={{ width: `${s.pct}%` }} /></div></span>
           </div>
         </div>
-
-        <button class="quick-btn tap" onClick={() => share(link, t("shareText", { title: e.title }))}>
-          <Icon.send />{t("share")}
-        </button>
 
         {e.description && <p class="desc">{e.description}</p>}
+        <button class="link tap" onClick={() => share(link, t("shareText", { title: e.title }))}>{t("share")}</button>
 
         {state === "done" && (
           <div class="notice ok"><b>{t("joinedOk")}</b><div>{t("joinedHint")}</div></div>
@@ -150,7 +139,7 @@ export function EventSheet({ e, bot, userRegion, onClose, onJoined, onShowQr }: 
         {state === "subscribe" && (
           <div class="notice warn">
             <b>{t("subscribeFirst")}</b>
-            <button class="btn btn-ghost tap" onClick={() => { openLink(`https://t.me/${channel}`); setState("idle"); }}>
+            <button class="btn btn-line tap" onClick={() => { openLink(`https://t.me/${channel}`); setState("idle"); }}>
               {t("openChannel")}
             </button>
           </div>
@@ -165,7 +154,7 @@ export function EventSheet({ e, bot, userRegion, onClose, onJoined, onShowQr }: 
           </div>
         )}
 
-        {joined && <div class="muted small cert">{t("certHint")}</div>}
+        {joined && <p class="soft">{t("certHint")}</p>}
       </div>
 
       <div class="sheet-actions">
@@ -173,11 +162,11 @@ export function EventSheet({ e, bot, userRegion, onClose, onJoined, onShowQr }: 
           <>
             <button class="btn btn-primary tap" onClick={() => { close(); onShowQr(); }}><Icon.qr />{t("showQr")}</button>
             {e.chat_link && (
-              <button class="btn btn-ghost tap" onClick={() => openLink(e.chat_link!)}><Icon.send />{t("joinGroup")}</button>
+              <button class="btn btn-line tap" onClick={() => openLink(e.chat_link!)}><Icon.send />{t("joinGroup")}</button>
             )}
           </>
         ) : (s.full || state === "full") && !foreign ? (
-          <button class={`btn ${waitPos ? "btn-ghost" : "btn-primary"} tap`} disabled={waitBusy} onClick={toggleWait}>
+          <button class={`btn ${waitPos ? "btn-line" : "btn-primary"} tap`} disabled={waitBusy} onClick={toggleWait}>
             {waitBusy ? <span class="spin" /> : <Icon.clock />}
             {waitPos ? t("waitLeave") : t("waitJoin")}
           </button>

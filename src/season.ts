@@ -1,5 +1,4 @@
-// Seasonal branding — mirrors the same logic in the main website repo
-// (src/components/effects/season.ts) so the logo matches across both.
+// Сезон решается по дате, как на сайте (src/components/effects/season.ts), переключать руками ничего не нужно.
 export type Season = "spring" | "summer" | "autumn" | "winter";
 
 export function getSeason(d: Date = new Date()): Season {
@@ -10,7 +9,11 @@ export function getSeason(d: Date = new Date()): Season {
   return "autumn";
 }
 
-/** Current season's hand+leaf logo SVG, served from public/brand/. */
-export function getSeasonLogo(): string {
-  return `/brand/season-${getSeason()}.svg`;
+/** Новый год: 20 декабря – 10 января, поверх зимы. */
+export function isFestive(d: Date = new Date()): boolean {
+  const m = d.getMonth(), day = d.getDate();
+  return (m === 11 && day >= 20) || (m === 0 && day <= 10);
 }
+
+/** Знак сезона (ладонь с ростком), в праздники со звездой и гирляндой. */
+export const getSeasonLogo = () => `/brand/season-${isFestive() ? "newyear" : getSeason()}.svg`;

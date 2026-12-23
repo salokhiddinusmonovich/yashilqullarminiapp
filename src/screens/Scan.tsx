@@ -2,9 +2,9 @@
 // Не записан — сервер записывает автоматически (как в боте).
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { CheckInResult, EventItem, Person } from "../types";
-import { t, fmt } from "../i18n";
+import { fmt, plain, t } from "../i18n";
 import { api } from "../api";
-import { Avatar, Empty, Icon } from "../ui";
+import { Avatar, Empty, Head, Icon, Wait } from "../ui";
 import { canScan, haptic, tg } from "../tg";
 import { confetti } from "../fx";
 
@@ -147,21 +147,18 @@ export function Scan({ regionLabel, admin }: { regionLabel: string | null; admin
     try { setFound((await api.search(v)).results); } catch { /* */ }
   }
 
-  if (events === null) return <div class="screen"><h1 class="title">{t("scanTitle")}</h1><div class="skel-list" /></div>;
-  if (!events.length) return <div class="screen"><h1 class="title">{t("scanTitle")}</h1><Empty icon="🗓" title={t("noStaffEvents")} /></div>;
+  if (events === null) return <><Head title={t("scanTitle")} /><div class="sheet-body"><Wait /></div></>;
+  if (!events.length) return <><Head title={t("scanTitle")} /><div class="sheet-body"><Empty title={t("noStaffEvents")} /></div></>;
 
   return (
-    <div class="screen">
-      <h1 class="title">{t("scanTitle")}</h1>
-
-      <div class="muted small label">{t("pickEvent")}</div>
-      {regionLabel && <div class="scan-region small"><span>📍</span>{t("scanRegionOnly", { region: regionLabel })}</div>}
-      {admin && <div class="scan-region small admin"><span>👑</span>{t("scanAdminAll")}</div>}
+    <>
+      <Head title={t("scanTitle")}><p>{regionLabel ? t("scanRegionOnly", { region: regionLabel }) : admin ? t("scanAdminAll") : t("pickEvent")}</p></Head>
+      <div class="sheet-body scan">
       <div class="chips">
         {events.map((e) => (
           <button key={e.id} class={`echip tap ${e.id === eventId ? "on" : ""}`} onClick={() => { haptic("light"); setEventId(e.id); }}>
             <b>{fmt.dayMonth(e.date)}</b>
-            <span>{e.title}</span>
+            <span>{plain(e.title)}</span>
           </button>
         ))}
       </div>
@@ -170,31 +167,30 @@ export function Scan({ regionLabel, admin }: { regionLabel: string | null; admin
         const ev = events.find((e) => e.id === eventId);
         return ev && (
           <div class="scan-now">
-            <span class="mono label-xs">{t("scanNow")}</span>
-            <b>{ev.title}</b>
-            <small>📍 {ev.region_label} · {fmt.dayMonth(ev.date)} · {fmt.time(ev.date)}</small>
+            <small>{t("scanNow")}</small>
+            <b>{plain(ev.title)}</b>
+            <span>{ev.region_label}, {fmt.dayMonthLong(ev.date)}, {fmt.time(ev.date)}</span>
           </div>
         );
       })()}
 
       {counts && (
         <div class="counter">
-          <div class="counter-num"><b>{counts.attended}</b><span>/ {counts.registered}</span></div>
-          <div class="muted">{t("cameFrom")}</div>
-          <div class="bar big"><i style={{ width: `${counts.registered ? Math.round((counts.attended / counts.registered) * 100) : 0}%` }} /></div>
+          <div class="counter-num"><b>{counts.attended}</b><span>/ {counts.registered} {t("cameFrom")}</span></div>
+          <div class="bar"><i style={{ width: `${counts.registered ? Math.round((counts.attended / counts.registered) * 100) : 0}%` }} /></div>
         </div>
       )}
 
       {canScan() ? (
-        <button class="scan-btn tap" onClick={() => { haptic("medium"); openScanner(); }}>
-          <span class="scan-ring"><Icon.scan /></span>
+        <button class="btn btn-primary scan-btn tap" onClick={() => { haptic("medium"); openScanner(); }}>
+          <Icon.scan />
           {t("scanBtn")}
         </button>
       ) : (
-        <div class="card warn small">{t("scanUnsupported")}</div>
+        <div class="notice warn">{t("scanUnsupported")}</div>
       )}
-      <button class="btn btn-ghost shot-btn tap" disabled={reading} onClick={() => shotIn.current?.click()}>
-        🖼 {reading ? t("scanReading") : t("scanFromShot")}
+      <button class="btn btn-line tap" disabled={reading} onClick={() => shotIn.current?.click()}>
+        <Icon.image />{reading ? t("scanReading") : t("scanFromShot")}
       </button>
       <input ref={shotIn} type="file" accept="image/*" hidden onChange={(e) => fromScreenshot((e.target as HTMLInputElement).files)} />
       <label class="toggle">
@@ -204,15 +200,15 @@ export function Scan({ regionLabel, admin }: { regionLabel: string | null; admin
       </label>
 
       {pending && (
-        <div class="confirm-region">
-          <b>⚠️ {t("scanConfirmTitle")}</b>
+        <div class="notice warn">
+          <b>{t("scanConfirmTitle")}</b>
           <div>{t("scanConfirmText", {
             name: pending.r.person?.fullname ?? "—", pregion: pending.r.person_region ?? "?",
             title: pending.r.event_title ?? "", eregion: pending.r.event_region ?? "?",
           })}</div>
-          <div class="row gap wide">
-            <button class="btn btn-primary grow-btn tap" onClick={() => submit(pending.payload, true)}>{t("scanConfirmYes")}</button>
-            <button class="btn btn-line grow-btn tap" onClick={() => { setPending(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}>{t("scanConfirmNo")}</button>
+          <div class="pair">
+            <button class="btn btn-primary tap" onClick={() => submit(pending.payload, true)}>{t("scanConfirmYes")}</button>
+            <button class="btn btn-line tap" onClick={() => { setPending(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}>{t("scanConfirmNo")}</button>
           </div>
         </div>
       )}
@@ -224,25 +220,26 @@ export function Scan({ regionLabel, admin }: { regionLabel: string | null; admin
         <input value={q} placeholder={t("searchPh")} onInput={(e) => search((e.target as HTMLInputElement).value)} />
       </div>
       {found.map((p) => (
-        <div class="lrow card" key={p.id}>
+        <div class="lrow" key={p.id}>
           <Avatar src={p.photo} name={p.fullname} size={36} />
-          <span class="lname">{p.fullname}{p.username ? <span class="muted small"> @{p.username}</span> : null}</span>
-          <button class="btn btn-small tap" onClick={() => { submit({ user_id: p.id }); setQ(""); setFound([]); }}>{t("mark")}</button>
+          <span class="lname">{p.fullname}{p.username ? <small> @{p.username}</small> : null}</span>
+          <button class="link tap" onClick={() => { submit({ user_id: p.id }); setQ(""); setFound([]); }}>{t("mark")}</button>
         </div>
       ))}
 
       {feed.length > 1 && (
-        <div class="card list-card feed">
+        <div class="feed">
           {feed.slice(1).map((r) => (
             <div class="lrow" key={r.key}>
               <span class={`dot dot-${r.result}`} />
-              <span class="lname">{r.person?.fullname ?? t(r.result === "bad_qr" ? "scanBadQr" : r.result === "other_region" ? "scanOtherRegion" : "scanNotFound")}{r.result === "wrong_region" && <span class="muted small"> · ⛔️ {r.person_region}</span>}</span>
-              <span class="muted small">{r.undone ? "↩" : r.result === "ok" ? "+10" : r.result === "already" ? "✓" : "✕"}</span>
+              <span class="lname">{r.person?.fullname ?? t(r.result === "bad_qr" ? "scanBadQr" : r.result === "other_region" ? "scanOtherRegion" : "scanNotFound")}{r.result === "wrong_region" && <small> {r.person_region}</small>}</span>
+              <small>{r.undone ? "0" : r.result === "ok" ? "+10" : r.result === "already" ? <Icon.check /> : <Icon.close />}</small>
             </div>
           ))}
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -256,11 +253,11 @@ function ResultCard({ r, onUndo }: { r: FeedItem; onUndo: () => void }) {
     : r.result === "other_region" ? t("scanOtherRegion") : t("scanNotFound");
   return (
     <div class={`result result-${r.undone ? "undone" : r.result}`} key={r.key}>
-      {r.person ? <Avatar src={r.person.photo} name={r.person.fullname} size={52} /> : <div class="result-x">✕</div>}
+      {r.person ? <Avatar src={r.person.photo} name={r.person.fullname} size={52} /> : <div class="result-x"><Icon.close /></div>}
       <div>
         <b>{r.person?.fullname ?? "—"}</b>
         <div>{text}</div>
-        {ok && !r.undone && <button class="undo tap" onClick={onUndo}>↩ {t("scanUndo")}</button>}
+        {ok && !r.undone && <button class="link tap" onClick={onUndo}>{t("scanUndo")}</button>}
       </div>
       {ok && !r.undone && <div class="result-pts">+10</div>}
     </div>

@@ -1,52 +1,43 @@
-// 📊 Итоги мероприятий: «Mening hissam» на главной, шторка с итогами и фото, просмотр фото.
+// Итоги мероприятий: «Mening hissam» на главной, шторка с итогами и фото, просмотр фото.
 import { useEffect, useState } from "preact/hooks";
 import type { ImpactEvent, MyImpact } from "../types";
-import { fmt, t } from "../i18n";
+import { fmt, plain, t } from "../i18n";
 import { api } from "../api";
-import { Empty, SecHead, Sheet } from "../ui";
+import { Empty, Icon, SecHead, Sheet, Wait } from "../ui";
 import { useBackButton } from "../tg";
 import { useCountUp } from "../fx";
 
 const num = (v: number) => (v < 10 ? String(Math.round(v * 10) / 10) : Math.round(v).toLocaleString("ru-RU"));
 
-function Stat({ v, label, tone }: { v: number; label: string; tone: string }) {
+function Stat({ v, label }: { v: number; label: string }) {
   const n = useCountUp(Math.round(v * 10), 1100) / 10;
   return (
-    <div class="imp-stat" style={{ "--tone": `var(--${tone})` } as Record<string, string>}>
-      <b class="display">{v ? `≈${num(n)}` : "0"}</b>
+    <div class="imp-stat">
+      <b>{v ? `≈${num(n)}` : "0"}</b>
       <span>{label}</span>
     </div>
   );
 }
 
-/** Главная: моя доля (кг / мешки / саженцы) + лента фото с моих мероприятий. */
-export function ImpactCard({ impact, onOpen }: { impact: MyImpact; onOpen: (eventId: number) => void }) {
+/** Профиль: моя доля (кг, мешки, саженцы). Фото лежат внутри итогов мероприятия. */
+export function ImpactCard({ impact }: { impact: MyImpact }) {
   const has = impact.events > 0;
-  const stats = ([["kg", impact.kg, t("impKg"), "leaf"], ["trees", impact.trees, t("impTrees"), "sun"], ["bags", impact.bags, t("impBags"), "sky"]] as const)
+  const stats = ([["kg", impact.kg, t("impKg")], ["trees", impact.trees, t("impTrees")], ["bags", impact.bags, t("impBags")]] as const)
     .filter(([k, v]) => v > 0 || k === "kg");
   return (
-    <>
-      <SecHead n="✦" title={t("impTitle")} />
-      <div class="imp-card">
+    <section>
+      <SecHead title={t("impTitle")} />
+      <div>
         {has ? (
           <>
-            <div class="imp-stats">{stats.map(([k, v, label, tone]) => <Stat key={k} v={v} label={label} tone={tone} />)}</div>
-            <small class="muted">{t("impHint", { n: impact.events })}</small>
+            <div class="imp-stats">{stats.map(([k, v, label]) => <Stat key={k} v={v} label={label} />)}</div>
+            <p class="soft">{t("impHint", { n: impact.events })}</p>
           </>
         ) : (
-          <div class="imp-empty"><span>🌍</span><small class="muted">{t("impEmpty")}</small></div>
-        )}
-        {impact.photos.length > 0 && (
-          <div class="imp-strip">
-            {impact.photos.map((p) => (
-              <button key={p.url} class="imp-thumb tap" onClick={() => onOpen(p.event)} aria-label={p.title}>
-                <img src={p.url} alt="" loading="lazy" />
-              </button>
-            ))}
-          </div>
+          <p class="soft">{t("impEmpty")}</p>
         )}
       </div>
-    </>
+    </section>
   );
 }
 
@@ -69,21 +60,21 @@ export function ImpactSheet({ id, onClose }: { id: number | null; onClose: () =>
       <Sheet open={id !== null && photo === null} onClose={onClose}>
         <div class="sheet-pad">
           {failed && <Empty title={t("notFound")} />}
-          {!d && !failed && <div class="skel-list" />}
+          {!d && !failed && <Wait />}
           {d && (
             <>
-              <span class="mono label-xs">{t("impEvTitle")} · {fmt.dayMonth(d.date)} · {d.region_label}</span>
-              <h2 class="sheet-title plain">{d.title}</h2>
+              <h2 class="sheet-title">{plain(d.title)}</h2>
+              <p class="soft">{t("impEvTitle")}, {fmt.dayMonthLong(d.date)}. {d.region_label}</p>
               <div class="imp-cols">
                 <div class="imp-col">
-                  <span class="mono label-xs">{t("impTogether")}</span>
-                  {rows.map(([k, label]) => <div key={k} class="imp-line"><b class="display">{num(d[k])}</b><span>{label}</span></div>)}
-                  <small class="muted">{t("impPeople", { n: d.attended })}</small>
+                  <span>{t("impTogether")}</span>
+                  {rows.map(([k, label]) => <div key={k} class="imp-line"><b>{num(d[k])}</b><span>{label}</span></div>)}
+                  <small>{t("impPeople", { n: d.attended })}</small>
                 </div>
                 {d.mine && (
                   <div class="imp-col mine">
-                    <span class="mono label-xs">{t("impMine")}</span>
-                    {rows.map(([k, label]) => <div key={k} class="imp-line"><b class="display">≈{num(d.mine![k])}</b><span>{label}</span></div>)}
+                    <span>{t("impMine")}</span>
+                    {rows.map(([k, label]) => <div key={k} class="imp-line"><b>≈{num(d.mine![k])}</b><span>{label}</span></div>)}
                   </div>
                 )}
               </div>
@@ -93,7 +84,7 @@ export function ImpactSheet({ id, onClose }: { id: number | null; onClose: () =>
                     <button key={p} class="tap" onClick={() => setPhoto(i)}><img src={p} alt="" loading="lazy" /></button>
                   ))}
                 </div>
-              ) : <div class="muted small center">{t("impNoPhotos")}</div>}
+              ) : <div class="soft">{t("impNoPhotos")}</div>}
             </>
           )}
         </div>
@@ -116,8 +107,8 @@ function Viewer({ photos, start, onClose }: { photos: string[]; start: number; o
   return (
     <div class="viewer" onClick={tap}>
       <img key={photos[i]} src={photos[i]} alt="" />
-      <span class="viewer-n mono">{i + 1} / {photos.length}</span>
-      <button class="viewer-x" onClick={(e) => { e.stopPropagation(); onClose(); }}>✕</button>
+      <span class="viewer-n">{i + 1} / {photos.length}</span>
+      <button class="viewer-x" onClick={(e) => { e.stopPropagation(); onClose(); }} aria-label={t("close")}><Icon.close /></button>
     </div>
   );
 }

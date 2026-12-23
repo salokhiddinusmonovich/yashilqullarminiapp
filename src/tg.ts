@@ -59,7 +59,6 @@ export function initTelegram() {
   tg.ready();
   tg.expand();
   try { tg.disableVerticalSwipes?.(); } catch { /* < 7.7 */ }
-  applyTheme();
   tg.onEvent("themeChanged", applyTheme);
 }
 
@@ -71,7 +70,7 @@ export function getThemePref(): ThemePref {
     const v = localStorage.getItem(THEME_KEY);
     if (v === "dark" || v === "light" || v === "auto") return v;
   } catch { /* */ }
-  return "dark"; // по умолчанию — фирменная тёмная тема
+  return "light"; // как на сайте: кремовая основная, тёмная по кнопке
 }
 
 export function setThemePref(p: ThemePref) {
@@ -79,19 +78,37 @@ export function setThemePref(p: ThemePref) {
   applyTheme();
 }
 
-/** Фирменная палитра (не берём фон Telegram — у нас свой дизайн), шапку Telegram красим в тон. */
+export const isDark = () => document.documentElement.dataset.theme === "dark";
+
+/** Своя палитра, не Telegram. Шапку Telegram красим в цвет неба, низ в цвет листа. То же до загрузки скрипта делает index.html. */
 export function applyTheme() {
-  const pref = getThemePref();
+  const pref = getThemePref(), root = document.documentElement;
   const sysDark = tg ? tg.colorScheme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  const dark = pref === "dark" || (pref === "auto" && sysDark);
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
-  const winter = document.documentElement.dataset.season === "winter";
-  const bg = dark ? (winter ? "#0b141a" : "#0e1712") : (winter ? "#eef1f0" : "#efe7d6");
+  root.dataset.theme = pref === "dark" || (pref === "auto" && sysDark) ? "dark" : "light";
+  const v = (k: string) => getComputedStyle(root).getPropertyValue(k).trim();
   try {
-    tg?.setHeaderColor(bg);
-    tg?.setBackgroundColor(bg);
-    tg?.setBottomBarColor?.(bg);
+    tg?.setHeaderColor(v("--yq-sky0"));
+    tg?.setBackgroundColor(v("--yq-bg"));
+    tg?.setBottomBarColor?.(v("--yq-paper"));
   } catch { /* старые клиенты */ }
+  dispatchEvent(new Event("yq-theme"));
+}
+
+/** Слабый телефон (Telegram для Android сам пишет класс LOW), экономия трафика или «уменьшить движение»: картинка та же, но всё стоит на месте. */
+export function detectLite() {
+  const n = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+  const lite = () => document.documentElement.classList.add("yq-lite");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || n.connection?.saveData || (n.deviceMemory || 8) <= 1 || /Telegram-Android.*\bLOW\b/.test(n.userAgent)) return lite();
+  // остальные проверяем делом: если кадры в среднем идут медленнее 30 в секунду, успокаиваем анимации
+  setTimeout(() => {
+    let k = 0, t0 = 0;
+    const step = (now: number) => {
+      if (document.hidden) return;
+      t0 = t0 || now;
+      if (++k < 46) requestAnimationFrame(step); else if ((now - t0) / 45 > 34) lite();
+    };
+    requestAnimationFrame(step);
+  }, 1800);
 }
 
 export function share(url: string, text: string) {

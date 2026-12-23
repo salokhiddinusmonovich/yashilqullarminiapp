@@ -3,16 +3,17 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { Bootstrap } from "./types";
 import type { Key } from "./i18n";
 
-const COLORS = ["#6cc48a", "#f0b84a", "#e0764a", "#6fa9c7", "#d27496", "#efe7d6"];
+const COLORS = ["--yq-h1", "--yq-h2", "--yq-lime", "--yq-sun", "--yq-h0"];
 
-/** Лёгкое конфетти на CSS — без библиотек, ~40 частиц, удаляется само. */
+/** Точки логотипа, рассыпанные сверху: CSS, без библиотек, удаляются сами. */
 export function confetti() {
+  if (document.documentElement.classList.contains("yq-lite")) return;
   const box = document.createElement("div");
   box.className = "confetti";
   for (let i = 0; i < 44; i++) {
     const p = document.createElement("i");
     p.style.left = `${Math.random() * 100}%`;
-    p.style.background = COLORS[i % COLORS.length];
+    p.style.background = `var(${COLORS[i % COLORS.length]})`;
     p.style.animationDelay = `${Math.random() * 0.25}s`;
     p.style.animationDuration = `${1.1 + Math.random() * 0.9}s`;
     p.style.setProperty("--dx", `${(Math.random() - 0.5) * 160}px`);
@@ -25,9 +26,11 @@ export function confetti() {
 
 /** Число плавно «набегает» от 0 до value. */
 export function useCountUp(value: number, ms = 900) {
-  const [n, setN] = useState(0);
+  const lite = document.documentElement.classList.contains("yq-lite");
+  const [n, setN] = useState(lite ? value : 0);
   const from = useRef(0);
   useEffect(() => {
+    if (lite) { setN(value); return; }
     const start = performance.now();
     const a = from.current;
     let raf = 0;
@@ -57,38 +60,27 @@ export function useCountdown(iso: string) {
   return { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
 }
 
-/** «Чернила» мероприятия — стабильные по id, землистые цвета вместо неона. */
-export const INKS = ["#3f9d63", "#e0a030", "#d4623a", "#3f86a8", "#b34a6c", "#7f9a35"];
-export const eventColors = (id: number): [string, string] => {
-  const c = INKS[id % INKS.length];
-  return [c, c];
-};
-export const eventStyle = (id: number) => ({ "--ink-c": INKS[id % INKS.length] } as Record<string, string>);
-
-/** Небольшой «ручной» наклон — печати и нашивки лежат не идеально ровно. */
-export const tilt = (seed: number, max = 7) => `${((seed * 37) % (max * 2 + 1)) - max}deg`;
-
-export interface Badge { id: string; icon: string; name: Key; desc: Key; done: boolean; progress?: [number, number] }
+export interface Badge { id: string; mark: string; name: Key; desc: Key; done: boolean; progress?: [number, number] }
 
 export interface BadgeInput { attended: number; balance: number; staff: boolean; planned?: boolean; streak?: number }
 
 export function badgesFrom({ attended: a, balance: p, staff, planned, streak }: BadgeInput): Badge[] {
-  const mk = (id: string, icon: string, need: number, have: number): Badge => ({
-    id, icon, name: `b_${id}` as Key, desc: `b_${id}_d` as Key, done: have >= need, progress: [Math.min(have, need), need],
+  const mk = (id: string, mark: string, need: number, have: number): Badge => ({
+    id, mark, name: `b_${id}` as Key, desc: `b_${id}_d` as Key, done: have >= need, progress: [Math.min(have, need), need],
   });
   const list: Badge[] = [
-    mk("first", "🌱", 1, a),
-    mk("five", "🔥", 5, a),
-    mk("ten", "🌳", 10, a),
-    mk("legend", "🏆", 25, a),
-    mk("tree", "🍃", 150, p),
-    mk("guard", "🛡", 300, p),
+    mk("first", "1", 1, a),
+    mk("five", "5", 5, a),
+    mk("ten", "10", 10, a),
+    mk("legend", "25", 25, a),
+    mk("tree", "150", 150, p),
+    mk("guard", "300", 300, p),
   ];
   // серии знаем только про себя (история посещений — своя)
-  if (streak !== undefined) list.push(mk("streak3", "⚡", 3, streak), mk("streak6", "💎", 6, streak));
+  if (streak !== undefined) list.push(mk("streak3", "3", 3, streak), mk("streak6", "6", 6, streak));
   // «Планировщик» знаем только про себя (чужие записи не показываем)
-  if (planned !== undefined) list.push({ id: "plan", icon: "📅", name: "b_plan", desc: "b_plan_d", done: planned });
-  list.push({ id: "team", icon: "🧭", name: "b_team", desc: "b_team_d", done: staff });
+  if (planned !== undefined) list.push({ id: "plan", mark: "cal", name: "b_plan", desc: "b_plan_d", done: planned });
+  list.push({ id: "team", mark: "users", name: "b_team", desc: "b_team_d", done: staff });
   return list;
 }
 
@@ -126,4 +118,11 @@ export function sameRegion(userRegion: string | null, eventRegion: string) {
   if (!userRegion) return false;
   if (tash.includes(userRegion)) return tash.includes(eventRegion);
   return userRegion === eventRegion;
+}
+
+/** Насколько заполнена ладонь: доля пути до следующего уровня (пороги 150 и 300, как на сервере). */
+export function levelOf(u: { balance: number; rank_next_at: number | null }) {
+  if (!u.rank_next_at) return { fill: 1, left: 0 };
+  const prev = u.rank_next_at === 300 ? 150 : 0;
+  return { fill: Math.max(0, Math.min(1, (u.balance - prev) / (u.rank_next_at - prev))), left: Math.max(0, u.rank_next_at - u.balance) };
 }
