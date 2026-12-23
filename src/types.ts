@@ -176,3 +176,22 @@ export interface ProofState {
   per_day: number;
   left: number;
 }
+
+/** 📊 Личный кабинет (GET /webapp/dashboard/). */
+export type PointKind = "event" | "shot" | "friend" | "birthday" | "spot" | "other";
+export type StepKind = "region" | "rate" | "join" | "profile" | "shot" | "friend";
+export interface Place { place: number; total: number; to_next: number | null }
+export interface Dashboard {
+  balance: number;
+  place: Place | null;
+  region_place: Place | null;
+  month: { points: number; events: number };
+  sources: { kind: PointKind; count: number | null; points: number }[];
+  activity: { month: string; points: number; events: number }[];
+  ledger: { kind: PointKind; points: number; title: string; date: string }[];
+  ledger_total: number;
+  pending: number;
+  level: { next_at: number; left: number; events: number; shots: number | null } | null;
+  profile: { done: number; total: number; missing: string[] };
+  next: { kind: StepKind; event?: number; title?: string; date?: string; n?: number; points?: number; fields?: string[] }[];
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import type { JSX } from "preact";
-import type { Bootstrap, EventItem, Lang } from "./types";
+import type { Bootstrap, Dashboard, EventItem, Lang } from "./types";
 import { api, cachedBootstrap, login } from "./api";
 import { setLang, t } from "./i18n";
 import { haptic, openLink, tg } from "./tg";
@@ -37,6 +37,8 @@ export default function App() {
   const [impactId, setImpactId] = useState<number | null>(null);
   const [wrOpen, setWrOpen] = useState(false);
   const [proofsOpen, setProofsOpen] = useState(false);
+  const [dash, setDash] = useState<Dashboard | null>(null);   // личный кабинет: грузится после главного экрана
+  const [editing, setEditing] = useState(false);
 
   async function load() {
     if (!tg) {
@@ -54,6 +56,7 @@ export default function App() {
     setLang(d.user.lang);
     setData(d);
     setStatus("ready");
+    api.dashboard().then(setDash).catch(() => { /* сервер старый или нет сети — блоков просто не будет */ });
     // После обновления приложения — один раз показать «Что нового»
     if (fresh && shouldShowWhatsNew()) setTimeout(() => setWnOpen(true), 700);
     // Ссылка из бота «открыть мероприятие»: ...?event=42
@@ -121,12 +124,12 @@ export default function App() {
     <div class="app">
       {getSeason() === "winter" && <Snow />}
       <main key={tab} class="fade">
-        {tab === "home" && <Home data={data} onOpenEvent={setSheet} onGo={go} onImpact={(id) => { haptic("light"); setImpactId(id); }} onWrapped={() => { haptic("medium"); setWrOpen(true); }} onProofs={() => { haptic("light"); setProofsOpen(true); }} />}
+        {tab === "home" && <Home data={data} dash={dash} onDash={setDash} onEdit={() => { go("profile"); setEditing(true); }} onOpenEvent={setSheet} onGo={go} onImpact={(id) => { haptic("light"); setImpactId(id); }} onWrapped={() => { haptic("medium"); setWrOpen(true); }} onProofs={() => { haptic("light"); setProofsOpen(true); }} />}
         {tab === "events" && <Events events={data.events} userRegion={data.user.region} onOpen={setSheet} />}
         {tab === "qr" && <QR data={data} />}
         {tab === "scan" && staff && <Scan regionLabel={scanRegion} admin={data.user.is_admin} />}
         {tab === "top" && <Top onOpenProfile={setProfileId} />}
-        {tab === "profile" && <Profile data={data} onLang={changeLang} onData={(d) => apply(d)} onWhatsNew={() => setWnOpen(true)} onImpact={setImpactId} />}
+        {tab === "profile" && <Profile data={data} dash={dash} editing={editing} setEditing={setEditing} onLang={changeLang} onData={(d) => apply(d)} onWhatsNew={() => setWnOpen(true)} onImpact={setImpactId} />}
       </main>
 
       <nav class="tabbar">

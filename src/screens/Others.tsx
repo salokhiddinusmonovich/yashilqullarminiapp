@@ -1,11 +1,12 @@
 import { useEffect, useState } from "preact/hooks";
-import type { Bootstrap, Lang, RegionRow, TeamMember, Top as TopData } from "../types";
+import type { Bootstrap, Dashboard, Lang, RegionRow, TeamMember, Top as TopData } from "../types";
 import { t, fmt, LANG_LABELS, type Key } from "../i18n";
 import { api } from "../api";
 import { Avatar, Empty, Icon, Name, Seg, SecHead, Stamp } from "../ui";
 import { getThemePref, haptic, openLink, setThemePref, share, type ThemePref } from "../tg";
 import { badgesFor, isFounder, tilt } from "../fx";
 import { PassportCard } from "./Home";
+import { PointsCard } from "./Dashboard";
 import { APP_VERSION } from "../version";
 import { EditProfile, PasswordSheet } from "./ProfileEdit";
 
@@ -168,12 +169,11 @@ export function Top({ onOpenProfile }: { onOpenProfile: (id: number) => void }) 
 
 // ─────────────────── Профиль — паспорт ───────────────────
 
-export function Profile({ data, onLang, onData, onWhatsNew, onImpact }: {
-  data: Bootstrap; onLang: (l: Lang) => void; onData: (d: Bootstrap) => void; onWhatsNew: () => void; onImpact?: (id: number) => void;
+export function Profile({ data, dash, editing, setEditing, onLang, onData, onWhatsNew, onImpact }: {
+  data: Bootstrap; dash: Dashboard | null; editing: boolean; setEditing: (v: boolean) => void; onLang: (l: Lang) => void; onData: (d: Bootstrap) => void; onWhatsNew: () => void; onImpact?: (id: number) => void;
 }) {
   const { user, history } = data;
   const [theme, setTheme] = useState<ThemePref>(getThemePref());
-  const [editing, setEditing] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
   const badges = badgesFor(data);
   const site = "https://yashilqollar.uz";
@@ -186,6 +186,8 @@ export function Profile({ data, onLang, onData, onWhatsNew, onImpact }: {
       </div>
 
       <PassportCard user={user} onGo={() => setEditing(true)} />
+
+      {dash && <PointsCard d={dash} />}
 
       <SecHead n="01" title={t("stamps")} action={<span class="mono small muted">{history.length}</span>} />
       {history.length ? (

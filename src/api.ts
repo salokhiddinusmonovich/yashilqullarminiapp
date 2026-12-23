@@ -1,6 +1,6 @@
 // API-клиент Mini App. Бэкенд — тот же Django, что у бота (API/webapp.py).
 import { tg } from "./tg";
-import type { Bootstrap, CheckInResult, EventItem, ImpactEvent, ProofState, StaffEvents, Top, Person, ProfilePatch, PublicUser, RegionRow, TeamMember, WrappedData } from "./types";
+import type { Bootstrap, CheckInResult, Dashboard, EventItem, ImpactEvent, ProofState, StaffEvents, Top, Person, ProfilePatch, PublicUser, RegionRow, TeamMember, WrappedData } from "./types";
 
 export const API_BASE = (import.meta.env.VITE_API_BASE || "https://api.yashilqollar.uz").replace(/\/$/, "");
 
@@ -124,5 +124,9 @@ export const api = {
     fd.append("photo", photo, "screenshot.jpg");
     return request<ProofState & { result: "ok" | "limit" | "dup" | "bad" }>("/webapp/proofs/", { method: "POST", body: fd });
   },
+  dashboard: () => (import.meta.env.DEV && !tg ? import("./dev").then((m) => m.DEV_DASHBOARD) : request<Dashboard>("/webapp/dashboard/")),
+  rate: (id: number, rating: number, comment: string) =>
+    import.meta.env.DEV && !tg ? import("./dev").then((m) => ({ result: "ok" as const, dashboard: { ...m.DEV_DASHBOARD, next: m.DEV_DASHBOARD.next.filter((x) => x.kind !== "rate") } }))
+      : post<{ result: "ok" | "already" | "not_allowed"; dashboard: Dashboard }>(`/webapp/events/${id}/rate/`, { rating, comment }),
   search: (q: string) => request<{ results: Person[] }>(`/webapp/staff/search/?q=${encodeURIComponent(q)}`),
 };
