@@ -26,7 +26,7 @@ type Kind = "intro" | "events" | "zero" | "impact" | "months" | "season" | "top"
 function slidesFor(d: WrappedData): Kind[] {
   if (!d.events) return ["intro", "zero", "together", "share"];
   const k: Kind[] = ["intro", "events"];
-  if (d.share.events > 0 && (d.share.kg || d.share.trees || d.share.bags)) k.push("impact");
+  if (d.share.events > 0 && (d.share.trees || d.share.bags)) k.push("impact");
   k.push("months");
   if (d.season) k.push("season");
   if (d.top_pct && (d.region_total ?? 0) >= 5) k.push("top");
@@ -132,7 +132,7 @@ function Slide({ kind, d, shareLink }: { kind: Kind; d: WrappedData; shareLink: 
     case "zero":
       return (<><Palm className="wr-palm" fill={0.1} /><p class="wr-sub">{t("wrZero")}</p></>);
     case "impact": {
-      const rows = ([["kg", t("impKg")], ["trees", t("impTrees")], ["bags", t("impBags")]] as const).filter(([k]) => d.share[k] > 0);
+      const rows = ([["trees", t("impTrees")], ["bags", t("impBags")]] as const).filter(([k]) => d.share[k] > 0);
       return (
         <>
           <span class="wr-kicker">{t("wrImpact")}</span>
@@ -175,7 +175,6 @@ function Slide({ kind, d, shareLink }: { kind: Kind; d: WrappedData; shareLink: 
           <span class="wr-kicker">{t("wrTogether", { y: d.year })}</span>
           <div class="wr-row"><Big v={d.community.volunteers} /><span>{t("wrVol")}</span></div>
           <div class="wr-row"><Big v={d.community.events} /><span>{t("impEvents")}</span></div>
-          {d.community.kg > 0 && <div class="wr-row"><Big v={d.community.kg} /><span>{t("impKg")}</span></div>}
           {d.community.trees > 0 && <div class="wr-row"><Big v={d.community.trees} /><span>{t("impTrees")}</span></div>}
         </>
       );

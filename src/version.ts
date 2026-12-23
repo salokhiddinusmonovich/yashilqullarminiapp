@@ -56,9 +56,9 @@ export const CHANGELOG: Release[] = [
     v: "1.4",
     date: { uz: "28-sentabr, 2026", ru: "28 сентября 2026", en: "28 September 2026" },
     items: {
-      uz: ["🌍 Mening hissam — nechta kg chiqindi yig'dingiz va nechta ko'chat ekdingiz", "📸 Tadbirlardan rasmlar — koordinatorlar yuklaydi, Profildagi muhrni bosing", "🎁 Dekabrda — «Yashil Qo'llar Wrapped»: yilingiz hikoya ko'rinishida, stories uchun rasm bilan"],
-      ru: ["🌍 Мой вклад — сколько кг мусора вы собрали и сколько деревьев посадили", "📸 Фото с мероприятий — загружают координаторы, нажмите на печать в Профиле", "🎁 В декабре — «Yashil Qo'llar Wrapped»: ваш год в формате историй, с картинкой для сторис"],
-      en: ["🌍 My impact — how many kg of litter you collected and trees you planted", "📸 Event photos — uploaded by coordinators, tap a stamp in Profile", "🎁 In December — «Yashil Qo'llar Wrapped»: your year as a story, with a picture for stories"],
+      uz: ["🌍 Mening hissam — tadbirlardagi ulushingiz va nechta ko'chat ekdingiz", "📸 Tadbirlardan rasmlar — koordinatorlar yuklaydi, Profildagi muhrni bosing", "🎁 Dekabrda — «Yashil Qo'llar Wrapped»: yilingiz hikoya ko'rinishida, stories uchun rasm bilan"],
+      ru: ["🌍 Мой вклад — ваша доля в мероприятиях и сколько деревьев посадили", "📸 Фото с мероприятий — загружают координаторы, нажмите на печать в Профиле", "🎁 В декабре — «Yashil Qo'llar Wrapped»: ваш год в формате историй, с картинкой для сторис"],
+      en: ["🌍 My impact — your share in events and how many trees you planted", "📸 Event photos — uploaded by coordinators, tap a stamp in Profile", "🎁 In December — «Yashil Qo'llar Wrapped»: your year as a story, with a picture for stories"],
     },
   },
   {

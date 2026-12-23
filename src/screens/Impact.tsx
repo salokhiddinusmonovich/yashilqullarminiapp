@@ -19,11 +19,12 @@ function Stat({ v, label }: { v: number; label: string }) {
   );
 }
 
-/** Профиль: моя доля (кг, мешки, саженцы). Фото лежат внутри итогов мероприятия. */
+/** Профиль: моя доля (саженцы, мешки). Фото лежат внутри итогов мероприятия. */
 export function ImpactCard({ impact }: { impact: MyImpact }) {
   const has = impact.events > 0;
-  const stats = ([["kg", impact.kg, t("impKg")], ["trees", impact.trees, t("impTrees")], ["bags", impact.bags, t("impBags")]] as const)
-    .filter(([k, v]) => v > 0 || k === "kg");
+  const stats = ([["trees", impact.trees, t("impTrees")], ["bags", impact.bags, t("impBags")]] as const)
+    .filter(([, v]) => v > 0);
+  if (has && !stats.length) return null;
   return (
     <section>
       <SecHead title={t("impTitle")} />
@@ -53,7 +54,7 @@ export function ImpactSheet({ id, onClose }: { id: number | null; onClose: () =>
     api.impact(id).then(setD).catch(() => setFailed(true));
   }, [id]);
 
-  const rows = d ? ([["kg", t("impKg")], ["bags", t("impBags")], ["trees", t("impTrees")]] as const).filter(([k]) => d[k] > 0) : [];
+  const rows = d ? ([["bags", t("impBags")], ["trees", t("impTrees")]] as const).filter(([k]) => d[k] > 0) : [];
 
   return (
     <>
@@ -71,7 +72,7 @@ export function ImpactSheet({ id, onClose }: { id: number | null; onClose: () =>
                   {rows.map(([k, label]) => <div key={k} class="imp-line"><b>{num(d[k])}</b><span>{label}</span></div>)}
                   <small>{t("impPeople", { n: d.attended })}</small>
                 </div>
-                {d.mine && (
+                {d.mine && rows.length > 0 && (
                   <div class="imp-col mine">
                     <span>{t("impMine")}</span>
                     {rows.map(([k, label]) => <div key={k} class="imp-line"><b>≈{num(d.mine![k])}</b><span>{label}</span></div>)}
