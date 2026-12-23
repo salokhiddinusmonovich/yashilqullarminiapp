@@ -329,7 +329,6 @@ h1, h2 { margin: 0; }
 .field input:disabled { opacity: 0.6; }
 .field-row { display: flex; gap: 8px; }
 .field-row input { flex: 1; }
-.field-2 { display: grid; grid-template-columns: 110px 1fr; gap: 10px; }
 .field-err { font: 700 12px var(--f-mono); color: var(--clay); }
 
 /* ── аккаунты ── */
@@ -830,12 +829,13 @@ p, .muted { text-wrap: pretty; }
 }
 [data-season="winter"] body { background:
   radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--frost) 14%, transparent), transparent 60%) fixed, var(--bg); }
-.snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
 .snow i { position: absolute; top: -12px; border-radius: 50%; background: var(--frost); filter: blur(.4px);
   animation: snowfall linear infinite; will-change: transform; }
 @keyframes snowfall { to { transform: translate3d(var(--sway), 105vh, 0); } }
 @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
-.app > main { position: relative; z-index: 2; }
+/* без z-index: иначе окна внутри main (анкета, пароль) уходят под нижнее меню */
+.app > main { position: relative; }
 [data-season="winter"] .passport::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; z-index: 1; pointer-events: none;
   background: radial-gradient(circle at 13px -3px, #f6fbfd 9px, transparent 9.5px) 0 0 / 26px 12px repeat-x;
   opacity: .9; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }

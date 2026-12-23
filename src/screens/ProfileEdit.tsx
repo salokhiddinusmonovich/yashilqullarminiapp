@@ -5,6 +5,7 @@ import { t, type Key } from "../i18n";
 import { api } from "../api";
 import { Avatar, Icon, Sheet } from "../ui";
 import { haptic, requestPhone, tg } from "../tg";
+import { ProfileFields } from "./ProfileFields";
 
 type Errors = Partial<Record<keyof ProfilePatch, string>>;
 
@@ -12,10 +13,12 @@ export function EditProfile({ data, open, onClose, onSaved }: {
   data: Bootstrap; open: boolean; onClose: () => void; onSaved: (d: Bootstrap) => void;
 }) {
   const u = data.user;
-  const [f, setF] = useState<ProfilePatch>({
+  const [start] = useState<ProfilePatch>({
     fullname: u.fullname, region: u.region ?? "", phone: u.phone ?? "", email: u.email ?? "",
-    age: u.age, education_place: u.education_place ?? "", experience: u.experience ?? "",
+    birth_date: u.birth_date ?? "", district: u.district ?? "", occupation: u.occupation ?? "",
+    education_place: u.education_place ?? "", experience: u.experience ?? "",
   });
+  const [f, setF] = useState(start);
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState<"" | "save" | "photo">("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -26,9 +29,12 @@ export function EditProfile({ data, open, onClose, onSaved }: {
   };
 
   async function save() {
+    // только изменённое: иначе незаполненный регион не давал бы сохранить всё остальное
+    const patch = Object.fromEntries(Object.entries(f).filter(([k, v]) => v !== start[k as keyof ProfilePatch])) as ProfilePatch;
+    if (!Object.keys(patch).length) { onClose(); return; }
     setBusy("save");
     try {
-      const d = await api.saveProfile({ ...f, age: f.age === ("" as unknown) ? null : f.age });
+      const d = await api.saveProfile(patch);
       haptic("success");
       onSaved(d);
       onClose();
@@ -79,14 +85,10 @@ export function EditProfile({ data, open, onClose, onSaved }: {
           <input value={f.fullname} onInput={set("fullname")} autocomplete="name" />
           {err("fullname")}
         </label>
-        <label class="field">
-          <span>{t("fRegion")}</span>
-          <select value={f.region ?? ""} onChange={set("region")}>
-            <option value="" disabled>—</option>
-            {data.regions.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
-          </select>
-          {err("region")}
-        </label>
+        <ProfileFields f={f} regions={data.regions} errors={errors} onChange={(p) => {
+          setF({ ...f, ...p });
+          setErrors({ ...errors, ...Object.fromEntries(Object.keys(p).map((k) => [k, undefined])) });
+        }} />
         <label class="field">
           <span>{t("fPhone")}</span>
           <div class="field-row">
@@ -102,17 +104,10 @@ export function EditProfile({ data, open, onClose, onSaved }: {
           <input value={f.email ?? ""} onInput={set("email")} inputMode="email" autocomplete="email" placeholder="name@mail.uz" />
           {err("email")}
         </label>
-        <div class="field-2">
-          <label class="field">
-            <span>{t("fAge")}</span>
-            <input value={f.age ?? ""} onInput={set("age")} inputMode="numeric" />
-            {err("age")}
-          </label>
-          <label class="field">
-            <span>{t("fEdu")}</span>
-            <input value={f.education_place ?? ""} onInput={set("education_place")} />
-          </label>
-        </div>
+        <label class="field">
+          <span>{t("fEdu")}</span>
+          <input value={f.education_place ?? ""} onInput={set("education_place")} />
+        </label>
         <label class="field">
           <span>{t("fExp")}</span>
           <textarea rows={3} value={f.experience ?? ""} onInput={set("experience")} />
