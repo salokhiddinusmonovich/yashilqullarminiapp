@@ -43,14 +43,16 @@ function Lights() {
 /** fill: 0–1, какая часть ладони заполнена. lights: праздничная гирлянда и звезда, только 20 декабря – 10 января. */
 export function Palm({ fill = 1, lights = true, label, className = "" }: { fill?: number; lights?: boolean; label?: string; className?: string }) {
   const pale = useRef<HTMLCanvasElement>(null), full = useRef<HTMLCanvasElement>(null), leaf = useRef<HTMLCanvasElement>(null);
-  const [level, setLevel] = useState(0), [wave, setWave] = useState(0);
+  const [level, setLevel] = useState(0), waver = useRef<HTMLDivElement>(null);
+  // заново запускаем анимацию на том же элементе: если пересоздать его, холсты станут пустыми
+  const wave = () => { const w = waver.current!; haptic("light"); w.classList.remove("palm-wave"); void w.offsetWidth; w.classList.add("palm-wave"); };
   useDrawing(pale, (c) => draw(c, "pale"));
   useDrawing(full, (c) => draw(c, "full"));
   useDrawing(leaf, (c) => draw(c, "leaf"));
   useEffect(() => { const id = setTimeout(() => setLevel(Math.max(0.04, Math.min(1, fill))), 250); return () => clearTimeout(id); }, [fill]);
   return (
-    <div class={`palm ${className}`} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} onClick={() => { haptic("light"); setWave(wave + 1); }}>
-      <div class={wave ? "palm-wave" : ""} key={wave}>
+    <div class={`palm ${className}`} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} onClick={wave}>
+      <div ref={waver}>
         <div class="palm-breath">
           <canvas ref={pale} />
           <canvas ref={full} class="palm-full" style={{ clipPath: `inset(${(1 - level) * 100}% -10% -2% -10%)` }} />
