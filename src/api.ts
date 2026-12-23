@@ -1,6 +1,7 @@
 // API-клиент Mini App. Бэкенд — тот же Django, что у бота (API/webapp.py).
 import { tg } from "./tg";
-import type { Bootstrap, CheckInResult, Dashboard, EventItem, ImpactEvent, ProofState, StaffEvents, Top, Person, ProfilePatch, PublicUser, RegionRow, TeamMember, WrappedData } from "./types";
+import { getLang } from "./i18n";
+import type { Bootstrap, CheckInResult, Dashboard, EventItem, ImpactEvent, ProofState, StaffEvents, Top, Person, ProfileOptions, ProfilePatch, PublicUser, RegionRow, TeamMember, WrappedData } from "./types";
 
 export const API_BASE = (import.meta.env.VITE_API_BASE || "https://api.yashilqollar.uz").replace(/\/$/, "");
 
@@ -80,6 +81,7 @@ export const api = {
     remember(data);
     return data;
   },
+  profileOptions: (region: string) => request<ProfileOptions>(`/webapp/profile-options/?region=${encodeURIComponent(region)}`, { headers: { "Accept-Language": getLang() } }),
   async uploadPhoto(file: File) {
     const fd = new FormData();
     fd.append("photo", file);

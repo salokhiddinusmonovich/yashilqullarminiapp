@@ -329,7 +329,6 @@ h1, h2 { margin: 0; }
 .field input:disabled { opacity: 0.6; }
 .field-row { display: flex; gap: 8px; }
 .field-row input { flex: 1; }
-.field-2 { display: grid; grid-template-columns: 110px 1fr; gap: 10px; }
 .field-err { font: 700 12px var(--f-mono); color: var(--clay); }
 
 /* ── аккаунты ── */

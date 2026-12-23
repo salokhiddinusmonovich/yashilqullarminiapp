@@ -10,6 +10,10 @@ export interface User {
   email: string | null;
   phone: string | null;
   age: number | null;
+  birth_date?: string | null;      // нет в данных из кэша прошлой версии
+  district?: string | null;
+  district_label?: string | null;
+  occupation?: string | null;
   education_place: string | null;
   experience: string | null;
   has_password: boolean;
@@ -108,7 +112,10 @@ export interface Bootstrap {
   regions: [string, string][];
 }
 
-export type ProfilePatch = Partial<Pick<User, "fullname" | "region" | "phone" | "email" | "age" | "education_place" | "experience">>;
+/** Варианты для анкеты (GET /webapp/profile-options/?region=). */
+export interface ProfileOptions { districts: [string, string][]; occupations: [string, string][] }
+
+export type ProfilePatch = Partial<Pick<User, "fullname" | "region" | "phone" | "email" | "birth_date" | "district" | "occupation" | "education_place" | "experience">>;
 
 export interface Person {
   id: number;
