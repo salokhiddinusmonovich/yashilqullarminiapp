@@ -14,7 +14,6 @@ import { Profile, QR, Top } from "./screens/Others";
 import { ProfileSheet } from "./screens/People";
 import { WhatsNew } from "./screens/WhatsNew";
 import { ImpactSheet } from "./screens/Impact";
-import { ProofSheet } from "./screens/Proofs";
 import { markWhatsNewSeen, shouldShowWhatsNew } from "./version";
 import { DEV_DATA } from "./dev";
 import { getSeasonLogo } from "./season";
@@ -41,7 +40,6 @@ export default function App() {
   const [wnOpen, setWnOpen] = useState(false);
   const [impactId, setImpactId] = useState<number | null>(null);
   const [wrOpen, setWrOpen] = useState(false);
-  const [proofsOpen, setProofsOpen] = useState(false);
   const [dash, setDash] = useState<Dashboard | null>(null);   // личный кабинет: грузится после главного экрана
   const [editing, setEditing] = useState(false);
 
@@ -75,7 +73,6 @@ export default function App() {
       const imp = qs.get("impact") || (sp.startsWith("impact_") ? sp.slice(7) : null);
       if (imp) setImpactId(Number(imp));
       if ((qs.get("wrapped") || sp === "wrapped") && d.wrapped) setWrOpen(true);
-      if (qs.get("proofs") || sp === "proofs") setProofsOpen(true);
     }
   }
 
@@ -129,7 +126,7 @@ export default function App() {
     <div class="app">
       <Sky />
       <main key={tab} class="fade">
-        {tab === "home" && <Home data={data} dash={dash} onDash={setDash} onEdit={() => { go("profile"); setEditing(true); }} onOpenEvent={setSheet} onGo={go} onWrapped={() => { haptic("medium"); setWrOpen(true); }} onProofs={() => { haptic("light"); setProofsOpen(true); }} />}
+        {tab === "home" && <Home data={data} dash={dash} onDash={setDash} onEdit={() => { go("profile"); setEditing(true); }} onOpenEvent={setSheet} onGo={go} onWrapped={() => { haptic("medium"); setWrOpen(true); }} />}
         {tab === "events" && <Events events={data.events} userRegion={data.user.region} onOpen={setSheet} />}
         {tab === "qr" && <QR data={data} />}
         {tab === "scan" && staff && <Scan regionLabel={scanRegion} admin={data.user.is_admin} />}
@@ -147,7 +144,6 @@ export default function App() {
       </nav>
 
       <ProfileSheet id={profileId} onClose={() => setProfileId(null)} />
-      <ProofSheet open={proofsOpen} onClose={() => setProofsOpen(false)} onSent={() => { api.bootstrap().then((d) => apply(d)).catch(() => {}); }} />
       <ImpactSheet id={impactId} onClose={() => setImpactId(null)} />
       {wrOpen && <Wrapped onClose={() => setWrOpen(false)} shareLink={data.referral?.link ?? `https://t.me/${data.bot_username}`} />}
       <WhatsNew open={wnOpen} onClose={closeWn} />

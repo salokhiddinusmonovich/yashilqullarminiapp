@@ -1,7 +1,7 @@
 // API-клиент Mini App. Бэкенд — тот же Django, что у бота (API/webapp.py).
 import { tg } from "./tg";
 import { getLang } from "./i18n";
-import type { Bootstrap, CheckInResult, Dashboard, EventItem, ImpactEvent, ProofState, StaffEvents, Top, Person, ProfileOptions, ProfilePatch, PublicUser, RegionRow, TeamMember, WrappedData } from "./types";
+import type { Bootstrap, CheckInResult, Dashboard, EventItem, ImpactEvent, StaffEvents, Top, Person, ProfileOptions, ProfilePatch, PublicUser, RegionRow, TeamMember, WrappedData } from "./types";
 
 export const API_BASE = (import.meta.env.VITE_API_BASE || "https://api.yashilqollar.uz").replace(/\/$/, "");
 
@@ -119,13 +119,6 @@ export const api = {
   certSend: (pid: number) => post<{ result: string }>(`/webapp/certificates/${pid}/send/`, {}),
   impact: (id: number) => (import.meta.env.DEV && !tg ? import("./dev").then((m) => m.DEV_IMPACT) : request<ImpactEvent>(`/webapp/impact/${id}/`)),
   wrapped: () => (import.meta.env.DEV && !tg ? import("./dev").then((m) => m.DEV_WRAPPED) : request<WrappedData>("/webapp/wrapped/")),
-  proofs: () => (import.meta.env.DEV && !tg ? import("./dev").then((m) => m.DEV_PROOFS) : request<ProofState>("/webapp/proofs/")),
-  proofSend: (photo: Blob) => {
-    if (import.meta.env.DEV && !tg) return import("./dev").then((m) => m.devProof(URL.createObjectURL(photo)));
-    const fd = new FormData();
-    fd.append("photo", photo, "screenshot.jpg");
-    return request<ProofState & { result: "ok" | "limit" | "dup" | "bad" }>("/webapp/proofs/", { method: "POST", body: fd });
-  },
   dashboard: () => (import.meta.env.DEV && !tg ? import("./dev").then((m) => m.DEV_DASHBOARD) : request<Dashboard>("/webapp/dashboard/")),
   rate: (id: number, rating: number, comment: string) =>
     import.meta.env.DEV && !tg ? import("./dev").then((m) => ({ result: "ok" as const, dashboard: { ...m.DEV_DASHBOARD, next: m.DEV_DASHBOARD.next.filter((x) => x.kind !== "rate") } }))

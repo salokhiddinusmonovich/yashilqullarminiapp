@@ -105,7 +105,6 @@ export interface Bootstrap {
   impact?: MyImpact;
   wrapped?: { year: number; image: string; preview: boolean } | null;
   spots?: { open: number; cleaned: number; mine: number };
-  proofs?: { earned: number; pending: number; max: number };   // 📸 нет — сервер ещё старый, карточку не показываем
   cv_url?: string;
   referral?: { link: string; invited: number; joined: number; bonus: number } | null;
   community?: Community;
@@ -176,17 +175,9 @@ export interface ShopState { counts: Record<string, number>; mine: string[] }
 
 export interface RegionRow { key: string; label: string; month: number; total: number; volunteers: number }
 
-/** 📸 Мои скриншоты и правила (GET /webapp/proofs/). */
-export interface ProofState {
-  items: { id: number; points: number; status: "new" | "approved" | "rejected"; created: number; photo: string }[];
-  points: number;
-  per_day: number;
-  left: number;
-}
-
 /** 📊 Личный кабинет (GET /webapp/dashboard/). */
-export type PointKind = "event" | "shot" | "friend" | "birthday" | "spot" | "other";
-export type StepKind = "region" | "rate" | "join" | "profile" | "shot" | "friend";
+export type PointKind = "event" | "friend" | "birthday" | "spot" | "other";
+export type StepKind = "region" | "rate" | "join" | "profile" | "friend";
 export interface Place { place: number; total: number; to_next: number | null }
 export interface Dashboard {
   balance: number;
@@ -197,8 +188,7 @@ export interface Dashboard {
   activity: { month: string; points: number; events: number }[];
   ledger: { kind: PointKind; points: number; title: string; date: string }[];
   ledger_total: number;
-  pending: number;
-  level: { next_at: number; left: number; events: number; shots: number | null } | null;
+  level: { next_at: number; left: number; events: number } | null;
   profile: { done: number; total: number; missing: string[] };
   next: { kind: StepKind; event?: number; title?: string; date?: string; n?: number; points?: number; fields?: string[] }[];
 }

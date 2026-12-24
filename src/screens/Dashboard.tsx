@@ -83,12 +83,11 @@ export function PointsCard({ d }: { d: Dashboard }) {
           {d.region_place && <div><small>{t("dbRegion")}</small><b>{d.region_place.place}</b><small>{t("dbOf", { n: d.region_place.total })}</small></div>}
         </div>
         {toNext != null && <p class="db-hint">{t("dbToNext", { n: toNext })}</p>}
-        {d.pending > 0 && <p class="db-hint">{t("dbPending", { n: d.pending })}</p>}
 
         {d.sources.length === 0 ? <p class="db-hint">{t("dbNone")}</p> : (
           <details>
             <summary>{t("dbFrom")}</summary>
-        {lv && <p class="db-hint">{lv.shots ? t("dbLevel", { n: lv.left, e: lv.events, s: lv.shots }) : t("dbLevelE", { n: lv.left, e: lv.events })}</p>}
+        {lv && <p class="db-hint">{t("dbLevelE", { n: lv.left, e: lv.events })}</p>}
             {d.sources.map((s) => (
               <div class="db-src" key={s.kind}>
                 <span>{t(`k_${s.kind}` as Key)}{s.count ? <small> × {s.count}</small> : null}</span><b>{s.points}</b>

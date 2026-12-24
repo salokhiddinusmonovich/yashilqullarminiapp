@@ -35,15 +35,6 @@ export const CHANGELOG: Release[] = [
     },
   },
   {
-    v: "1.6",
-    date: { uz: "22-dekabr, 2026", ru: "22 декабря 2026", en: "22 December 2026" },
-    items: {
-      uz: ["📸 Skrinshot → ball: Yashil Qo'llar haqida ulashing, skrinshot yuboring — +5 ball"],
-      ru: ["📸 Скриншот → баллы: расскажите о Yashil Qo'llar и пришлите скриншот — +5 баллов"],
-      en: ["📸 Screenshot → points: share Yashil Qo'llar and send a screenshot — +5 points"],
-    },
-  },
-  {
     v: "1.5",
     date: { uz: "28-sentabr, 2026", ru: "28 сентября 2026", en: "28 September 2026" },
     items: {

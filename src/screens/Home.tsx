@@ -1,7 +1,6 @@
 import type { Bootstrap, Dashboard, EventItem } from "../types";
 import { fmt, plain, pts, relDay, t } from "../i18n";
 import { WrappedBanner } from "./WrappedBanner";
-import { ProofCard } from "./Proofs";
 import { NextSteps } from "./Dashboard";
 import { EventRow, Icon, SecHead } from "../ui";
 import { isDark, haptic, openLink, setThemePref } from "../tg";
@@ -19,12 +18,11 @@ interface Props {
   onOpenEvent: (e: EventItem) => void;
   onGo: (tab: "events" | "qr" | "scan" | "profile") => void;
   onWrapped: () => void;
-  onProofs: () => void;
 }
 
 const HERO: Fir[] = [{ x: 0.04, h: 0.4, near: 0.35 }, { x: 0.14, h: 0.26, near: 0.05 }, { x: 0.27, h: 0.2, near: 0 }, { x: 0.41, h: 0.3, near: 0.1 }, { x: 0.52, h: 0.44, near: 0.25 }, { x: 0.9, h: 0.6, near: 0.3 }, { x: 1.0, h: 0.95, near: 0.95 }];
 
-export function Home({ data, dash, onDash, onEdit, onOpenEvent, onGo, onWrapped, onProofs }: Props) {
+export function Home({ data, dash, onDash, onEdit, onOpenEvent, onGo, onWrapped }: Props) {
   const { user, events } = data;
   const now = Date.now() - 6 * 3600e3;
   const next = events.find((e) => e.my_status && new Date(e.date).getTime() >= now);
@@ -58,7 +56,6 @@ export function Home({ data, dash, onDash, onEdit, onOpenEvent, onGo, onWrapped,
             : <><p class="soft">{t("noRegion")}</p><button class="btn btn-line tap" onClick={onEdit}>{t("stRegion")}</button></>}
         </section>
 
-        {data.proofs && <ProofCard proofs={data.proofs} onOpen={onProofs} />}
         {data.wrapped && <WrappedBanner year={data.wrapped.year} preview={data.wrapped.preview} onOpen={onWrapped} />}
         <Clearing />
       </div>
