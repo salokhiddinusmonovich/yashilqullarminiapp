@@ -61,21 +61,6 @@ export interface Community {
   photos?: number;
 }
 
-export type SpotStatus = "new" | "accepted" | "planned" | "cleaned" | "rejected" | "duplicate";
-
-/** 📍 Точка эко-карты (сообщение «Iflos joy»). */
-export interface SpotPoint {
-  id: number; lat: number; lon: number; status: SpotStatus; region: string | null; region_label: string;
-  size: "small" | "medium" | "large"; kind: "household" | "plastic" | "construction" | "mixed";
-  created: number; confirms: number; photo: string | null; mine: boolean;
-}
-
-export interface SpotFull extends SpotPoint {
-  photos: string[]; after: string[]; access: "easy" | "hard" | "unknown"; note: string; address: string;
-  maps: { google: string; yandex: string }; updated: number;
-  event: { id: number; title: string; date: string; active: boolean } | null;
-}
-
 export interface ImpactPhoto { url: string; event: number; title: string; date: string }
 
 /** «Mening hissam» — моя доля в итогах мероприятий, где я был. */
@@ -104,7 +89,6 @@ export interface Bootstrap {
   bot_username: string;
   impact?: MyImpact;
   wrapped?: { year: number; image: string; preview: boolean } | null;
-  spots?: { open: number; cleaned: number; mine: number };
   cv_url?: string;
   referral?: { link: string; invited: number; joined: number; bonus: number } | null;
   community?: Community;
@@ -176,7 +160,7 @@ export interface ShopState { counts: Record<string, number>; mine: string[] }
 export interface RegionRow { key: string; label: string; month: number; total: number; volunteers: number }
 
 /** 📊 Личный кабинет (GET /webapp/dashboard/). */
-export type PointKind = "event" | "friend" | "birthday" | "spot" | "other";
+export type PointKind = "event" | "friend" | "birthday" | "other";
 export type StepKind = "region" | "rate" | "join" | "profile" | "friend";
 export interface Place { place: number; total: number; to_next: number | null }
 export interface Dashboard {

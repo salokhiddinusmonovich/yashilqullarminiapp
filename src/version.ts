@@ -35,15 +35,6 @@ export const CHANGELOG: Release[] = [
     },
   },
   {
-    v: "1.5",
-    date: { uz: "28-sentabr, 2026", ru: "28 сентября 2026", en: "28 September 2026" },
-    items: {
-      uz: ["🗺 Eko-xarita — volontyorlar xabar bergan iflos joylar va qaysilari tozalandi", "📍 Iflos joy haqida xabar bering: rasm + joylashuv → qabul qilinsa +5 ball, tozalansa +10", "🧹 «Oldin / keyin» — siz xabar bergan joy tozalanganda"],
-      ru: ["🗺 Эко-карта — грязные места, о которых сообщили волонтёры, и какие уже убраны", "📍 Сообщите о грязном месте: фото + геолокация → примем — +5 баллов, уберём — +10", "🧹 «До / после» — когда место, о котором вы сообщили, убрано"],
-      en: ["🗺 Eco-map — dirty spots reported by volunteers and which ones are cleaned", "📍 Report a dirty spot: photo + location → accepted +5 points, cleaned +10", "🧹 «Before / after» — when a spot you reported is cleaned"],
-    },
-  },
-  {
     v: "1.4",
     date: { uz: "28-sentabr, 2026", ru: "28 сентября 2026", en: "28 September 2026" },
     items: {
